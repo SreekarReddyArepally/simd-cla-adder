@@ -1,0 +1,304 @@
+.include TSMC_180nm.txt
+.include ../PART1/p1_q9_cla_core.spice
+.include ../PART1/p1_q5_dff.spice
+.include p2_q2_carry_gate.spice
+.include gates.sub
+
+.param SUPPLY = 1.8V
+
+* Separate VDD supplies:
+* - Vdd_dly powers only the Stage-1 combinational delay probes (never mixed into power DUTs)
+* - Vdd_base, Vdd_s0, Vdd_s1 power the Stage-2 registered 8-bit adders
+Vdd_dly  vdd_dly  0 DC 'SUPPLY'
+Vdd_base vdd_base 0 DC 'SUPPLY'
+Vdd_s0   vdd_s0   0 DC 'SUPPLY'
+Vdd_s1   vdd_s1   0 DC 'SUPPLY'
+
+Vsimd_lo simd_0 0 DC 0
+Vsimd_hi simd_1 0 DC 1.8
+
+* ----------------------------------------------------------------------------
+* Stage-1 Stimuli: Combinational Worst-Case Delay Probes (A=0xFF, B=0x00, Cin0)
+* ----------------------------------------------------------------------------
+Vdly_hi  dly_hi   0 DC 1.8
+Vdly_lo  dly_lo   0 DC 0
+Vdly_cin dly_cin0 0 PULSE(0 1.8 2ns 50ps 50ps 3.95ns 8ns)
+Vdly_a4  dly_m1a4 0 PULSE(0 1.8 2ns 50ps 50ps 3.95ns 8ns)
+
+* Combinational Baseline 8-bit CLA (no gating cell)
+Xd_base_cla0 dly_hi dly_hi dly_hi dly_hi dly_lo dly_lo dly_lo dly_lo dly_cin0 db_s0 db_s1 db_s2 db_s3 db_c40 vdd_dly 0 p1_q9_cla_core
+Xd_base_cla1 dly_hi dly_hi dly_hi dly_hi dly_lo dly_lo dly_lo dly_lo db_c40   db_s4 db_s5 db_s6 db_s7 db_c8  vdd_dly 0 p1_q9_cla_core
+Xd_base_l0 db_s0 ldb_0 vdd_dly 0 INV_LOAD
+Xd_base_l1 db_s1 ldb_1 vdd_dly 0 INV_LOAD
+Xd_base_l2 db_s2 ldb_2 vdd_dly 0 INV_LOAD
+Xd_base_l3 db_s3 ldb_3 vdd_dly 0 INV_LOAD
+Xd_base_l4 db_s4 ldb_4 vdd_dly 0 INV_LOAD
+Xd_base_l5 db_s5 ldb_5 vdd_dly 0 INV_LOAD
+Xd_base_l6 db_s6 ldb_6 vdd_dly 0 INV_LOAD
+Xd_base_l7 db_s7 ldb_7 vdd_dly 0 INV_LOAD
+Xd_base_l8 db_c8 ldb_8 vdd_dly 0 INV_LOAD
+
+* Combinational SIMD 8-bit CLA in Mode 0 (8-bit mode)
+Xd_s0_cla0 dly_hi dly_hi dly_hi dly_hi dly_lo dly_lo dly_lo dly_lo dly_cin0 ds0_s0 ds0_s1 ds0_s2 ds0_s3 ds0_c40 vdd_dly 0 p1_q9_cla_core
+Xd_s0_cg   ds0_c40 simd_0 ds0_c01 vdd_dly 0 p2_q2_carry_gate
+Xd_s0_cla1 dly_hi dly_hi dly_hi dly_hi dly_lo dly_lo dly_lo dly_lo ds0_c01  ds0_s4 ds0_s5 ds0_s6 ds0_s7 ds0_c8  vdd_dly 0 p1_q9_cla_core
+Xd_s0_l0 ds0_s0 lds0_0 vdd_dly 0 INV_LOAD
+Xd_s0_l1 ds0_s1 lds0_1 vdd_dly 0 INV_LOAD
+Xd_s0_l2 ds0_s2 lds0_2 vdd_dly 0 INV_LOAD
+Xd_s0_l3 ds0_s3 lds0_3 vdd_dly 0 INV_LOAD
+Xd_s0_l4 ds0_s4 lds0_4 vdd_dly 0 INV_LOAD
+Xd_s0_l5 ds0_s5 lds0_5 vdd_dly 0 INV_LOAD
+Xd_s0_l6 ds0_s6 lds0_6 vdd_dly 0 INV_LOAD
+Xd_s0_l7 ds0_s7 lds0_7 vdd_dly 0 INV_LOAD
+Xd_s0_l8 ds0_c8 lds0_8 vdd_dly 0 INV_LOAD
+
+* Combinational SIMD 8-bit CLA in Mode 1 (Dual 4-bit mode)
+Xd_s1_cla0 dly_hi   dly_hi dly_hi dly_hi dly_lo dly_lo dly_lo dly_lo dly_cin0 ds1_s0 ds1_s1 ds1_s2 ds1_s3 ds1_c40 vdd_dly 0 p1_q9_cla_core
+Xd_s1_cg   ds1_c40  simd_1 ds1_c01 vdd_dly 0 p2_q2_carry_gate
+Xd_s1_cla1 dly_m1a4 dly_hi dly_hi dly_hi dly_hi dly_lo dly_lo dly_lo ds1_c01  ds1_s4 ds1_s5 ds1_s6 ds1_s7 ds1_c8  vdd_dly 0 p1_q9_cla_core
+Xd_s1_l0 ds1_s0 lds1_0 vdd_dly 0 INV_LOAD
+Xd_s1_l1 ds1_s1 lds1_1 vdd_dly 0 INV_LOAD
+Xd_s1_l2 ds1_s2 lds1_2 vdd_dly 0 INV_LOAD
+Xd_s1_l3 ds1_s3 lds1_3 vdd_dly 0 INV_LOAD
+Xd_s1_l4 ds1_s4 lds1_4 vdd_dly 0 INV_LOAD
+Xd_s1_l5 ds1_s5 lds1_5 vdd_dly 0 INV_LOAD
+Xd_s1_l6 ds1_s6 lds1_6 vdd_dly 0 INV_LOAD
+Xd_s1_l7 ds1_s7 lds1_7 vdd_dly 0 INV_LOAD
+Xd_s1_l8 ds1_c8 lds1_8 vdd_dly 0 INV_LOAD
+
+* ----------------------------------------------------------------------------
+* Stage-2 Stimuli: Registered 8-bit Power/EDP DUTs (clock & vectors altered dynamically to fmax)
+* ----------------------------------------------------------------------------
+Vclk clk 0 PULSE(0 1.8 1ns 50ps 50ps 0.95ns 2ns)
+
+Va0 a0 0 PULSE(0 1.8 0.2ns 50ps 50ps 1.95ns 4ns)
+Va1 a1 0 PULSE(1.8 0 0.2ns 50ps 50ps 1.95ns 4ns)
+Va2 a2 0 PULSE(0 1.8 0.2ns 50ps 50ps 3.95ns 8ns)
+Va3 a3 0 DC 1.8
+Va4 a4 0 PULSE(0 1.8 0.2ns 50ps 50ps 1.95ns 4ns)
+Va5 a5 0 PULSE(1.8 0 0.2ns 50ps 50ps 3.95ns 8ns)
+Va6 a6 0 DC 1.8
+Va7 a7 0 PULSE(0 1.8 0.2ns 50ps 50ps 5.95ns 12ns)
+
+Vb0 b0 0 PULSE(0 1.8 0.2ns 50ps 50ps 1.95ns 4ns)
+Vb1 b1 0 DC 0
+Vb2 b2 0 PULSE(0 1.8 0.2ns 50ps 50ps 1.95ns 4ns)
+Vb3 b3 0 PULSE(1.8 0 0.2ns 50ps 50ps 3.95ns 8ns)
+Vb4 b4 0 PULSE(0 1.8 0.2ns 50ps 50ps 1.95ns 4ns)
+Vb5 b5 0 DC 0
+Vb6 b6 0 PULSE(0 1.8 0.2ns 50ps 50ps 1.95ns 4ns)
+Vb7 b7 0 DC 0
+
+Vcin0 cin0 0 PULSE(0 1.8 0.2ns 50ps 50ps 1.91ns 3.92ns)
+
+* ----------------------------------------------------------------------------
+* Subcircuit: Post-Layout Registered 8-bit Baseline Direct CLA
+* ----------------------------------------------------------------------------
+.subckt CLA8_BASE_POST clk a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 cin0 s0 s1 s2 s3 s4 s5 s6 s7 c8 vdd gnd
+    Xda0 a0 clk a0r vdd gnd p1_q5_dff
+    Xda1 a1 clk a1r vdd gnd p1_q5_dff
+    Xda2 a2 clk a2r vdd gnd p1_q5_dff
+    Xda3 a3 clk a3r vdd gnd p1_q5_dff
+    Xda4 a4 clk a4r vdd gnd p1_q5_dff
+    Xda5 a5 clk a5r vdd gnd p1_q5_dff
+    Xda6 a6 clk a6r vdd gnd p1_q5_dff
+    Xda7 a7 clk a7r vdd gnd p1_q5_dff
+    Xdb0 b0 clk b0r vdd gnd p1_q5_dff
+    Xdb1 b1 clk b1r vdd gnd p1_q5_dff
+    Xdb2 b2 clk b2r vdd gnd p1_q5_dff
+    Xdb3 b3 clk b3r vdd gnd p1_q5_dff
+    Xdb4 b4 clk b4r vdd gnd p1_q5_dff
+    Xdb5 b5 clk b5r vdd gnd p1_q5_dff
+    Xdb6 b6 clk b6r vdd gnd p1_q5_dff
+    Xdb7 b7 clk b7r vdd gnd p1_q5_dff
+    Xdc0 cin0 clk c0r vdd gnd p1_q5_dff
+
+    Xcla0 a0r a1r a2r a3r b0r b1r b2r b3r c0r s0c s1c s2c s3c c40 vdd gnd p1_q9_cla_core
+    Xcla1 a4r a5r a6r a7r b4r b5r b6r b7r c40 s4c s5c s6c s7c c8c vdd gnd p1_q9_cla_core
+
+    Xds0 s0c clk s0 vdd gnd p1_q5_dff
+    Xds1 s1c clk s1 vdd gnd p1_q5_dff
+    Xds2 s2c clk s2 vdd gnd p1_q5_dff
+    Xds3 s3c clk s3 vdd gnd p1_q5_dff
+    Xds4 s4c clk s4 vdd gnd p1_q5_dff
+    Xds5 s5c clk s5 vdd gnd p1_q5_dff
+    Xds6 s6c clk s6 vdd gnd p1_q5_dff
+    Xds7 s7c clk s7 vdd gnd p1_q5_dff
+    Xdc8 c8c clk c8 vdd gnd p1_q5_dff
+
+    Xl0 s0 lo0 vdd gnd INV_LOAD
+    Xl1 s1 lo1 vdd gnd INV_LOAD
+    Xl2 s2 lo2 vdd gnd INV_LOAD
+    Xl3 s3 lo3 vdd gnd INV_LOAD
+    Xl4 s4 lo4 vdd gnd INV_LOAD
+    Xl5 s5 lo5 vdd gnd INV_LOAD
+    Xl6 s6 lo6 vdd gnd INV_LOAD
+    Xl7 s7 lo7 vdd gnd INV_LOAD
+    Xl8 c8 lo8 vdd gnd INV_LOAD
+.ends CLA8_BASE_POST
+
+* ----------------------------------------------------------------------------
+* Subcircuit: Post-Layout Registered 8-bit SIMD-Reconfigurable CLA
+* ----------------------------------------------------------------------------
+.subckt CLA8_SIMD_POST clk simd_mode a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 cin0 s0 s1 s2 s3 s4 s5 s6 s7 c8 vdd gnd
+    Xda0 a0 clk a0r vdd gnd p1_q5_dff
+    Xda1 a1 clk a1r vdd gnd p1_q5_dff
+    Xda2 a2 clk a2r vdd gnd p1_q5_dff
+    Xda3 a3 clk a3r vdd gnd p1_q5_dff
+    Xda4 a4 clk a4r vdd gnd p1_q5_dff
+    Xda5 a5 clk a5r vdd gnd p1_q5_dff
+    Xda6 a6 clk a6r vdd gnd p1_q5_dff
+    Xda7 a7 clk a7r vdd gnd p1_q5_dff
+    Xdb0 b0 clk b0r vdd gnd p1_q5_dff
+    Xdb1 b1 clk b1r vdd gnd p1_q5_dff
+    Xdb2 b2 clk b2r vdd gnd p1_q5_dff
+    Xdb3 b3 clk b3r vdd gnd p1_q5_dff
+    Xdb4 b4 clk b4r vdd gnd p1_q5_dff
+    Xdb5 b5 clk b5r vdd gnd p1_q5_dff
+    Xdb6 b6 clk b6r vdd gnd p1_q5_dff
+    Xdb7 b7 clk b7r vdd gnd p1_q5_dff
+    Xdc0 cin0 clk c0r vdd gnd p1_q5_dff
+
+    Xcla0 a0r a1r a2r a3r b0r b1r b2r b3r c0r s0c s1c s2c s3c c40 vdd gnd p1_q9_cla_core
+    Xcg   c40 simd_mode c01 vdd gnd p2_q2_carry_gate
+    Xcla1 a4r a5r a6r a7r b4r b5r b6r b7r c01 s4c s5c s6c s7c c8c vdd gnd p1_q9_cla_core
+
+    Xds0 s0c clk s0 vdd gnd p1_q5_dff
+    Xds1 s1c clk s1 vdd gnd p1_q5_dff
+    Xds2 s2c clk s2 vdd gnd p1_q5_dff
+    Xds3 s3c clk s3 vdd gnd p1_q5_dff
+    Xds4 s4c clk s4 vdd gnd p1_q5_dff
+    Xds5 s5c clk s5 vdd gnd p1_q5_dff
+    Xds6 s6c clk s6 vdd gnd p1_q5_dff
+    Xds7 s7c clk s7 vdd gnd p1_q5_dff
+    Xdc8 c8c clk c8 vdd gnd p1_q5_dff
+
+    Xl0 s0 lo0 vdd gnd INV_LOAD
+    Xl1 s1 lo1 vdd gnd INV_LOAD
+    Xl2 s2 lo2 vdd gnd INV_LOAD
+    Xl3 s3 lo3 vdd gnd INV_LOAD
+    Xl4 s4 lo4 vdd gnd INV_LOAD
+    Xl5 s5 lo5 vdd gnd INV_LOAD
+    Xl6 s6 lo6 vdd gnd INV_LOAD
+    Xl7 s7 lo7 vdd gnd INV_LOAD
+    Xl8 c8 lo8 vdd gnd INV_LOAD
+.ends CLA8_SIMD_POST
+
+Xbase  clk        a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 cin0 b_s0 b_s1 b_s2 b_s3 b_s4 b_s5 b_s6 b_s7 b_c8 vdd_base 0 CLA8_BASE_POST
+Xsimd0 clk simd_0 a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 cin0 s0_0 s0_1 s0_2 s0_3 s0_4 s0_5 s0_6 s0_7 s0_c8 vdd_s0   0 CLA8_SIMD_POST
+Xsimd1 clk simd_1 a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 cin0 s1_0 s1_1 s1_2 s1_3 s1_4 s1_5 s1_6 s1_7 s1_c8 vdd_s1   0 CLA8_SIMD_POST
+
+.control
+    * ========================================================================
+    * STAGE 1: Dynamically Measure Post-Layout Critical Path Delays
+    * ========================================================================
+    tran 10p 10n
+
+    meas tran tpd_base_s7_hl TRIG v(dly_cin0) VAL=0.9 RISE=1 TARG v(db_s7) VAL=0.9 FALL=1
+    meas tran tpd_base_s7_lh TRIG v(dly_cin0) VAL=0.9 FALL=1 TARG v(db_s7) VAL=0.9 RISE=1
+    meas tran tpd_base_c8_lh TRIG v(dly_cin0) VAL=0.9 RISE=1 TARG v(db_c8) VAL=0.9 RISE=1
+    meas tran tpd_base_c8_hl TRIG v(dly_cin0) VAL=0.9 FALL=1 TARG v(db_c8) VAL=0.9 FALL=1
+
+    meas tran tpd_s0_s7_hl TRIG v(dly_cin0) VAL=0.9 RISE=1 TARG v(ds0_s7) VAL=0.9 FALL=1
+    meas tran tpd_s0_s7_lh TRIG v(dly_cin0) VAL=0.9 FALL=1 TARG v(ds0_s7) VAL=0.9 RISE=1
+    meas tran tpd_s0_c8_lh TRIG v(dly_cin0) VAL=0.9 RISE=1 TARG v(ds0_c8) VAL=0.9 RISE=1
+    meas tran tpd_s0_c8_hl TRIG v(dly_cin0) VAL=0.9 FALL=1 TARG v(ds0_c8) VAL=0.9 FALL=1
+
+    meas tran tpd_s1_l_s3_hl TRIG v(dly_cin0) VAL=0.9 RISE=1 TARG v(ds1_s3) VAL=0.9 FALL=1
+    meas tran tpd_s1_l_s3_lh TRIG v(dly_cin0) VAL=0.9 FALL=1 TARG v(ds1_s3) VAL=0.9 RISE=1
+    meas tran tpd_s1_u_s7_hl TRIG v(dly_m1a4) VAL=0.9 RISE=1 TARG v(ds1_s7) VAL=0.9 FALL=1
+    meas tran tpd_s1_u_s7_lh TRIG v(dly_m1a4) VAL=0.9 FALL=1 TARG v(ds1_s7) VAL=0.9 RISE=1
+    meas tran tpd_s1_u_c8_lh TRIG v(dly_m1a4) VAL=0.9 RISE=1 TARG v(ds1_c8) VAL=0.9 RISE=1
+    meas tran tpd_s1_u_c8_hl TRIG v(dly_m1a4) VAL=0.9 FALL=1 TARG v(ds1_c8) VAL=0.9 FALL=1
+
+    let tpd_base  = max(tpd_base_s7_hl, max(tpd_base_s7_lh, max(tpd_base_c8_lh, tpd_base_c8_hl)))
+    let tpd_simd0 = max(tpd_s0_s7_hl, max(tpd_s0_s7_lh, max(tpd_s0_c8_lh, tpd_s0_c8_hl)))
+    let tpd_simd1 = max(tpd_s1_l_s3_hl, max(tpd_s1_l_s3_lh, max(tpd_s1_u_s7_hl, max(tpd_s1_u_s7_lh, max(tpd_s1_u_c8_lh, tpd_s1_u_c8_hl)))))
+
+    * fmax clock period from measured SIMD Mode-0 delay + DFF tsetup(75ps) + thold(45ps)
+    let tclk_fmax = tpd_simd0 + 75p + 45p
+    let fmax_hz   = 1 / tclk_fmax
+
+    * Compute dynamic PULSE parameters for Stage 2 before switching transient plots
+    let td_clk   = 0.5 * tclk_fmax
+    let pw_clk   = td_clk - 50p
+    let td_dat   = 0.1 * tclk_fmax
+    let per_2t   = 2 * tclk_fmax
+    let pw_2t    = tclk_fmax - 50p
+    let per_4t   = 4 * tclk_fmax
+    let pw_4t    = per_2t - 50p
+    let per_6t   = 6 * tclk_fmax
+    let pw_6t    = (3 * tclk_fmax) - 50p
+    let per_cin  = (2 * tclk_fmax) - 80p
+    let pw_cin   = tclk_fmax - 90p
+    let t_start  = 2 * tclk_fmax
+    let t_end    = 12 * tclk_fmax
+    let t_stop   = t_end + 100p
+
+    set tpd_b_v   = $&tpd_base
+    set tpd_s0_v  = $&tpd_simd0
+    set tpd_s1_v  = $&tpd_simd1
+    set tclk_v    = $&tclk_fmax
+    set fmax_v    = $&fmax_hz
+    set td_clk_v  = $&td_clk
+    set pw_clk_v  = $&pw_clk
+    set td_dat_v  = $&td_dat
+    set per_2t_v  = $&per_2t
+    set pw_2t_v   = $&pw_2t
+    set per_4t_v  = $&per_4t
+    set pw_4t_v   = $&pw_4t
+    set per_6t_v  = $&per_6t
+    set pw_6t_v   = $&pw_6t
+    set per_cin_v = $&per_cin
+    set pw_cin_v  = $&pw_cin
+    set tstart_v  = $&t_start
+    set tend_v    = $&t_end
+    set tstop_v   = $&t_stop
+
+    print tpd_base tpd_simd0 tpd_simd1 tclk_fmax fmax_hz
+
+    * ========================================================================
+    * STAGE 2: 10-Cycle Power & EDP Simulation at Dynamically Measured fmax
+    * ========================================================================
+    alter @vclk[pulse]  = [ 0 1.8 $td_clk_v 50p 50p $pw_clk_v $tclk_v ]
+    alter @va0[pulse]   = [ 0 1.8 $td_dat_v 50p 50p $pw_2t_v  $per_2t_v ]
+    alter @va1[pulse]   = [ 1.8 0 $td_dat_v 50p 50p $pw_2t_v  $per_2t_v ]
+    alter @va2[pulse]   = [ 0 1.8 $td_dat_v 50p 50p $pw_4t_v  $per_4t_v ]
+    alter @va4[pulse]   = [ 0 1.8 $td_dat_v 50p 50p $pw_2t_v  $per_2t_v ]
+    alter @va5[pulse]   = [ 1.8 0 $td_dat_v 50p 50p $pw_4t_v  $per_4t_v ]
+    alter @va7[pulse]   = [ 0 1.8 $td_dat_v 50p 50p $pw_6t_v  $per_6t_v ]
+    alter @vb0[pulse]   = [ 0 1.8 $td_dat_v 50p 50p $pw_2t_v  $per_2t_v ]
+    alter @vb2[pulse]   = [ 0 1.8 $td_dat_v 50p 50p $pw_2t_v  $per_2t_v ]
+    alter @vb3[pulse]   = [ 1.8 0 $td_dat_v 50p 50p $pw_4t_v  $per_4t_v ]
+    alter @vb4[pulse]   = [ 0 1.8 $td_dat_v 50p 50p $pw_2t_v  $per_2t_v ]
+    alter @vb6[pulse]   = [ 0 1.8 $td_dat_v 50p 50p $pw_2t_v  $per_2t_v ]
+    alter @vcin0[pulse] = [ 0 1.8 $td_dat_v 50p 50p $pw_cin_v $per_cin_v ]
+
+    tran 10p $tstop_v
+    set curplottitle= "SreekarReddyArepally_2025102074_PartII_Q4bc_Power_EDP_post"
+
+    let i_base  = -i(Vdd_base)
+    let i_simd0 = 25m - i(Vdd_s0)
+    let i_simd1 = 50m - i(Vdd_s1)
+    plot i_base i_simd0 i_simd1
+    plot v(b_s7) v(s0_7)+2.2 v(s1_7)+4.4
+
+    meas tran i_base_avg  AVG i(Vdd_base) FROM=$tstart_v TO=$tend_v
+    meas tran i_simd0_avg AVG i(Vdd_s0)   FROM=$tstart_v TO=$tend_v
+    meas tran i_simd1_avg AVG i(Vdd_s1)   FROM=$tstart_v TO=$tend_v
+
+    let p_baseline   = -1.8 * i_base_avg
+    let p_simd_mode0 = -1.8 * i_simd0_avg
+    let p_simd_mode1 = -1.8 * i_simd1_avg
+
+    let power_penalty_pct = ((p_simd_mode0 - p_baseline) / p_baseline) * 100
+
+    let edp_baseline   = p_baseline   * $tpd_b_v  * $tpd_b_v
+    let edp_simd_mode0 = p_simd_mode0 * $tpd_s0_v * $tpd_s0_v
+    let edp_simd_mode1 = p_simd_mode1 * $tpd_s1_v * $tpd_s1_v
+    let edp_overhead_pct = ((edp_simd_mode0 - edp_baseline) / edp_baseline) * 100
+
+    print p_baseline p_simd_mode0 p_simd_mode1 power_penalty_pct
+    print edp_baseline edp_simd_mode0 edp_simd_mode1 edp_overhead_pct
+.endc
+.end

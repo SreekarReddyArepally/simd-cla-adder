@@ -1,0 +1,64 @@
+magic
+tech scmos
+timestamp 1795966011
+<< metal1 >>
+rect -32 25 228 30
+rect 184 20 216 26
+rect -32 -30 228 -25
+rect -34 -10 -12 -6
+rect 123 -9 134 -5
+rect -34 -19 -12 -15
+rect 123 -19 134 -15
+rect 172 -3 184 1
+rect 180 -9 184 1
+rect 180 -9 192 -5
+rect 107 -5 118 -1
+rect 220 -17 230 -13
+rect 210 -7 230 -3
+<< m2contact >>
+rect -23 -10 -18 -5
+rect 123 -9 128 -4
+rect -32 -19 -27 -14
+rect 123 -19 128 -14
+rect 114 -5 119 0
+rect 220 -17 225 -12
+<< metal2 >>
+rect -23 -10 -18 46
+rect -23 41 128 46
+rect 123 -9 128 46
+rect -32 -38 -27 -14
+rect -32 -38 128 -33
+rect 123 -38 128 -14
+rect 114 -5 119 15
+rect 220 -17 225 15
+<< m3contact >>
+rect 114 10 119 15
+rect 220 10 225 15
+<< metal3 >>
+rect 114 10 225 15
+use xor2  xor_inst
+timestamp 1795701040
+transform 1 0 0 0 1 0
+box -17 -30 112 36
+use nand2  nand_inst
+timestamp 1795701020
+transform 1 0 144 0 1 0
+box -14 -28 34 32
+use inverter_unit  inv_inst
+timestamp 1795701010
+transform 1 0 194 0 1 0
+box -10 -27 22 27
+<< labels >>
+rlabel metal1 -30 -8 -30 -8 3 a
+port 1 e
+rlabel metal1 -30 -17 -30 -17 3 b
+port 2 e
+rlabel metal1 226 -15 226 -15 7 p
+port 3 w
+rlabel metal1 226 -5 226 -5 7 g
+port 4 w
+rlabel metal1 224 27 224 27 6 vdd
+port 5 s
+rlabel metal1 224 -28 224 -28 8 gnd
+port 6 n
+<< end >>

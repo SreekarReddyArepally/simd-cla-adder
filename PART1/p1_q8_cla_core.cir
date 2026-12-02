@@ -1,0 +1,143 @@
+* ============================================================================
+* File: cla_4bit_schematic_part1_q8.cir
+* Description: Complete 4-bit Carry Look Ahead Adder Schematic Simulation
+*              - Integrated P/G Block, CLA Carry Generator, and Sum Block
+*              - Specified load inverters (Wp/Wn = 20*LAMBDA / 10*LAMBDA) on all sum bits
+*              - Critical path delay analysis (A=1111, B=0000, C0: 0->1 transition)
+*              - Measures tpLH & tpHL across S0..S3 and C4, finds tpd_max
+*              - Calculates fmax = 1 / (tpd_max + tsetup + thold)
+*              - Dynamic power dissipation and Power-Delay Product (PDP)
+* Technology: TSMC 180nm CMOS (VDD = 1.8V, LAMBDA = 0.09u)
+* Course: VLSI Design Course Project, IIIT Hyderabad
+* Student: SreekarReddyArepally_2025102074
+* ============================================================================
+
+.include TSMC_180nm.txt
+.include gates.sub
+
+.param SUPPLY = 1.8V
+
+* Power Supply
+Vdd vdd 0 DC 'SUPPLY'
+
+* ----------------------------------------------------------------------------
+* Subcircuit: Combinational 4-bit CLA Core
+* ----------------------------------------------------------------------------
+.subckt CLA_4BIT_CORE a0 a1 a2 a3 b0 b1 b2 b3 c0 s0 s1 s2 s3 c4 vdd gnd
+* 1. Propagate and Generate unit
+Xpg0 a0 b0 p0 g0 vdd gnd PG_CELL
+Xpg1 a1 b1 p1 g1 vdd gnd PG_CELL
+Xpg2 a2 b2 p2 g2 vdd gnd PG_CELL
+Xpg3 a3 b3 p3 g3 vdd gnd PG_CELL
+
+* 2. Carry Lookahead Generator unit (True Parallel Lookahead)
+Xclagen p0 p1 p2 p3 g0 g1 g2 g3 c0 c1 c2 c3 c4 vdd gnd CLA_GEN_PARALLEL
+
+* 3. Sum unit (Si = Pi ^ Ci)
+Xxor0 p0 c0 s0 vdd gnd XOR2
+Xxor1 p1 c1 s1 vdd gnd XOR2
+Xxor2 p2 c2 s2 vdd gnd XOR2
+Xxor3 p3 c3 s3 vdd gnd XOR2
+.ends CLA_4BIT_CORE
+
+* ----------------------------------------------------------------------------
+* Full Registered 4-bit CLA Adder Circuit (Figure 1(i))
+* ----------------------------------------------------------------------------
+.subckt CLA_4BIT_REGISTERED clk a0_in a1_in a2_in a3_in b0_in b1_in b2_in b3_in c0_in s0_out s1_out s2_out s3_out c4_out vdd gnd
+* Input D Flip-Flops for operand A
+Xdff_a0 a0_in clk a0_reg vdd gnd DFF
+Xdff_a1 a1_in clk a1_reg vdd gnd DFF
+Xdff_a2 a2_in clk a2_reg vdd gnd DFF
+Xdff_a3 a3_in clk a3_reg vdd gnd DFF
+
+* Input D Flip-Flops for operand B
+Xdff_b0 b0_in clk b0_reg vdd gnd DFF
+Xdff_b1 b1_in clk b1_reg vdd gnd DFF
+Xdff_b2 b2_in clk b2_reg vdd gnd DFF
+Xdff_b3 b3_in clk b3_reg vdd gnd DFF
+
+* Input D Flip-Flop for Carry In
+Xdff_c0 c0_in clk c0_reg vdd gnd DFF
+
+* Combinational CLA Core
+Xcla_core a0_reg a1_reg a2_reg a3_reg b0_reg b1_reg b2_reg b3_reg c0_reg s0_core s1_core s2_core s3_core c4_core vdd gnd CLA_4BIT_CORE
+
+* Output D Flip-Flops for Sum and Cout
+Xdff_s0 s0_core clk s0_out vdd gnd DFF
+Xdff_s1 s1_core clk s1_out vdd gnd DFF
+Xdff_s2 s2_core clk s2_out vdd gnd DFF
+Xdff_s3 s3_core clk s3_out vdd gnd DFF
+Xdff_c4 c4_core clk c4_out vdd gnd DFF
+.ends CLA_4BIT_REGISTERED
+
+* ----------------------------------------------------------------------------
+* SIMULATION SETUP & TEST STIMULI
+* Question 9: Critical Path Delay Analysis
+* Vector: A = 1111_2, B = 0000_2, C0 toggling 0 -> 1 and 1 -> 0
+* When C0 = 0: S = 1111_2, C4 = 0
+* When C0 = 1: S = 0000_2, C4 = 1
+* ----------------------------------------------------------------------------
+
+* Static inputs A = 1111_2 (all 1.8V)
+Va0 a0 0 DC 1.8
+Va1 a1 0 DC 1.8
+Va2 a2 0 DC 1.8
+Va3 a3 0 DC 1.8
+
+* Static inputs B = 0000_2 (all 0V)
+Vb0 b0 0 DC 0
+Vb1 b1 0 DC 0
+Vb2 b2 0 DC 0
+Vb3 b3 0 DC 0
+
+* Toggling C0: Rising edge at 2ns, falling edge at 6ns, period 8ns
+Vc0 c0 0 PULSE(0 1.8 2ns 50ps 50ps 3.95ns 8ns)
+
+* Instantiate Combinational CLA Core under Critical Path Test
+Xcla_dut a0 a1 a2 a3 b0 b1 b2 b3 c0 s0 s1 s2 s3 c4 vdd 0 CLA_4BIT_CORE
+
+* Specified Load Inverters on each output sum bit (Wp/Wn = 20*LAMBDA / 10*LAMBDA)
+Xload_s0 s0 out_load_s0 vdd 0 INV_LOAD
+Xload_s1 s1 out_load_s1 vdd 0 INV_LOAD
+Xload_s2 s2 out_load_s2 vdd 0 INV_LOAD
+Xload_s3 s3 out_load_s3 vdd 0 INV_LOAD
+Xload_c4 c4 out_load_c4 vdd 0 INV_LOAD
+
+* ----------------------------------------------------------------------------
+* CONTROL & MEASUREMENTS
+* ----------------------------------------------------------------------------
+.control
+tran 5p 10n
+
+set curplottitle= "SreekarReddyArepally_2025102074_PartI_Q8_Schematic_CriticalPath"
+
+* --- Propagation Delay Measurements on Rising C0 (0 -> 1) ---
+* S0..S3 fall from 1 to 0 (tpHL), C4 rises from 0 to 1 (tpLH)
+meas tran tpd_s0_hl TRIG v(c0) VAL=0.9 RISE=1 TARG v(s0) VAL=0.9 FALL=1
+meas tran tpd_s1_hl TRIG v(c0) VAL=0.9 RISE=1 TARG v(s1) VAL=0.9 FALL=1
+meas tran tpd_s2_hl TRIG v(c0) VAL=0.9 RISE=1 TARG v(s2) VAL=0.9 FALL=1
+meas tran tpd_s3_hl TRIG v(c0) VAL=0.9 RISE=1 TARG v(s3) VAL=0.9 FALL=1
+meas tran tpd_c4_lh TRIG v(c0) VAL=0.9 RISE=1 TARG v(c4) VAL=0.9 RISE=1
+
+* --- Propagation Delay Measurements on Falling C0 (1 -> 0) ---
+* S0..S3 rise from 0 to 1 (tpLH), C4 falls from 1 to 0 (tpHL)
+meas tran tpd_s0_lh TRIG v(c0) VAL=0.9 FALL=1 TARG v(s0) VAL=0.9 RISE=1
+meas tran tpd_s1_lh TRIG v(c0) VAL=0.9 FALL=1 TARG v(s1) VAL=0.9 RISE=1
+meas tran tpd_s2_lh TRIG v(c0) VAL=0.9 FALL=1 TARG v(s2) VAL=0.9 RISE=1
+meas tran tpd_s3_lh TRIG v(c0) VAL=0.9 FALL=1 TARG v(s3) VAL=0.9 RISE=1
+meas tran tpd_c4_hl TRIG v(c0) VAL=0.9 FALL=1 TARG v(c4) VAL=0.9 FALL=1
+
+* --- Worst-Case Delay & fmax (using schematic DFF tsetup=75ps, thold=45ps) ---
+let tpd_sch_max = max(tpd_s0_hl, max(tpd_s1_hl, max(tpd_s2_hl, max(tpd_s3_hl, max(tpd_c4_lh, max(tpd_s0_lh, max(tpd_s1_lh, max(tpd_s2_lh, max(tpd_s3_lh, tpd_c4_hl)))))))))
+let fmax_sch = 1 / (tpd_sch_max + 75p + 45p)
+print tpd_sch_max fmax_sch
+
+* --- Average Supply Current & Dynamic Power Dissipation ---
+meas tran i_vdd_avg AVG i(Vdd) FROM=2ns TO=10ns
+let p_avg = -1.8 * i_vdd_avg
+let pdp_sch = p_avg * tpd_sch_max
+print p_avg pdp_sch
+plot v(c0) v(s0)+2 v(s1)+4 v(s2)+6 v(s3)+8 v(c4)+10
+
+.endc
+.end

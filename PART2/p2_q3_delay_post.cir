@@ -1,0 +1,95 @@
+* ============================================================================
+* File: q3_simd_post_layout_delay.cir
+* Description: Part-II Q3 — Post-Layout Worst-Case Propagation Delay Comparison
+*              between SIMD_MODE = 0 (8-bit Mode) and SIMD_MODE = 1 (Dual 4-bit
+*              Mode) driving specified 20L/10L load inverters on all outputs.
+* Technology: TSMC 180nm CMOS (VDD = 1.8V, LAMBDA = 0.09u)
+* Student: SreekarReddyArepally_2025102074
+* ============================================================================
+
+.include TSMC_180nm.txt
+.include ../PART1/p1_q9_cla_core.spice
+.include p2_q2_carry_gate.spice
+.include gates.sub
+
+.param SUPPLY = 1.8V
+
+Vdd vdd 0 DC 'SUPPLY'
+
+* ----------------------------------------------------------------------------
+* Case A: SIMD_MODE = 0 (8-bit Critical Carry Path: A=0xFF, B=0x00, Cin0: 0->1->0)
+* ----------------------------------------------------------------------------
+Vsimd0 m0_simd 0 DC 0
+Va_hi  hi 0 DC 1.8
+Vb_lo  lo 0 DC 0
+Vcin0_m0 m0_cin0 0 PULSE(0 1.8 2ns 50ps 50ps 3.95ns 8ns)
+
+Xm0_cla0 hi hi hi hi lo lo lo lo m0_cin0 m0_s0 m0_s1 m0_s2 m0_s3 m0_c40 vdd 0 p1_q9_cla_core
+Xm0_cg   m0_c40 m0_simd m0_c01 vdd 0 p2_q2_carry_gate
+Xm0_cla1 hi hi hi hi lo lo lo lo m0_c01  m0_s4 m0_s5 m0_s6 m0_s7 m0_c8  vdd 0 p1_q9_cla_core
+
+Xm0_l0 m0_s0 lm0_s0 vdd 0 INV_LOAD
+Xm0_l1 m0_s1 lm0_s1 vdd 0 INV_LOAD
+Xm0_l2 m0_s2 lm0_s2 vdd 0 INV_LOAD
+Xm0_l3 m0_s3 lm0_s3 vdd 0 INV_LOAD
+Xm0_l4 m0_s4 lm0_s4 vdd 0 INV_LOAD
+Xm0_l5 m0_s5 lm0_s5 vdd 0 INV_LOAD
+Xm0_l6 m0_s6 lm0_s6 vdd 0 INV_LOAD
+Xm0_l7 m0_s7 lm0_s7 vdd 0 INV_LOAD
+Xm0_l8 m0_c8 lm0_c8 vdd 0 INV_LOAD
+
+* ----------------------------------------------------------------------------
+* Case B: SIMD_MODE = 1 (Dual 4-bit Parallel Mode)
+*   - Lower CLA0 worst-case: A3:0=1111, B3:0=0000, m1_cin0 toggling -> S3, C40
+*     while Carry-Gate blocks inter-block carry (m1_c01 clamped to 0V).
+*   - Upper CLA1 independent worst-case (with Cin1=0): A7:4=1110, B7:4=0001
+*     and m1_a4 toggling 0->1->0 so G4 generates and ripples P5,P6,P7 -> S7, C8.
+* ----------------------------------------------------------------------------
+Vsimd1 m1_simd 0 DC 1.8
+Vm1_a4 m1_a4 0 PULSE(0 1.8 2ns 50ps 50ps 3.95ns 8ns)
+
+Xm1_cla0 hi hi hi hi lo lo lo lo m0_cin0 m1_s0 m1_s1 m1_s2 m1_s3 m1_c40 vdd 0 p1_q9_cla_core
+Xm1_cg   m1_c40 m1_simd m1_c01 vdd 0 p2_q2_carry_gate
+Xm1_cla1 m1_a4 hi hi hi hi lo lo lo m1_c01 m1_s4 m1_s5 m1_s6 m1_s7 m1_c8 vdd 0 p1_q9_cla_core
+
+Xm1_l0 m1_s0 lm1_s0 vdd 0 INV_LOAD
+Xm1_l1 m1_s1 lm1_s1 vdd 0 INV_LOAD
+Xm1_l2 m1_s2 lm1_s2 vdd 0 INV_LOAD
+Xm1_l3 m1_s3 lm1_s3 vdd 0 INV_LOAD
+Xm1_l4 m1_s4 lm1_s4 vdd 0 INV_LOAD
+Xm1_l5 m1_s5 lm1_s5 vdd 0 INV_LOAD
+Xm1_l6 m1_s6 lm1_s6 vdd 0 INV_LOAD
+Xm1_l7 m1_s7 lm1_s7 vdd 0 INV_LOAD
+Xm1_l8 m1_c8 lm1_c8 vdd 0 INV_LOAD
+
+.control
+    tran 5p 10n
+    set curplottitle= "SreekarReddyArepally_2025102074_PartII_Q3_Post_SIMD_Delay"
+
+    plot v(m0_cin0) v(m0_c01)+2.2 v(m0_s7)+4.4 v(m0_c8)+6.6 v(m1_c01)+8.8 v(m1_s3)+11.0 v(m1_s7)+13.2
+
+    * --- SIMD_MODE = 0 (8-bit Mode) Delays ---
+    meas tran tpd_m0_c40_lh TRIG v(m0_cin0) VAL=0.9 RISE=1 TARG v(m0_c40) VAL=0.9 RISE=1
+    meas tran tpd_m0_c01_lh TRIG v(m0_cin0) VAL=0.9 RISE=1 TARG v(m0_c01) VAL=0.9 RISE=1
+    meas tran tpd_m0_s7_hl  TRIG v(m0_cin0) VAL=0.9 RISE=1 TARG v(m0_s7)  VAL=0.9 FALL=1
+    meas tran tpd_m0_c8_lh  TRIG v(m0_cin0) VAL=0.9 RISE=1 TARG v(m0_c8)  VAL=0.9 RISE=1
+
+    meas tran tpd_m0_c40_hl TRIG v(m0_cin0) VAL=0.9 FALL=1 TARG v(m0_c40) VAL=0.9 FALL=1
+    meas tran tpd_m0_c01_hl TRIG v(m0_cin0) VAL=0.9 FALL=1 TARG v(m0_c01) VAL=0.9 FALL=1
+    meas tran tpd_m0_s7_lh  TRIG v(m0_cin0) VAL=0.9 FALL=1 TARG v(m0_s7)  VAL=0.9 RISE=1
+    meas tran tpd_m0_c8_hl  TRIG v(m0_cin0) VAL=0.9 FALL=1 TARG v(m0_c8)  VAL=0.9 FALL=1
+
+    * --- SIMD_MODE = 1 (Dual 4-bit Mode) Delays ---
+    meas tran tpd_m1_low_s3_hl TRIG v(m0_cin0) VAL=0.9 RISE=1 TARG v(m1_s3) VAL=0.9 FALL=1
+    meas tran tpd_m1_low_s3_lh TRIG v(m0_cin0) VAL=0.9 FALL=1 TARG v(m1_s3) VAL=0.9 RISE=1
+    meas tran tpd_m1_up_s7_hl  TRIG v(m1_a4)   VAL=0.9 RISE=1 TARG v(m1_s7) VAL=0.9 FALL=1
+    meas tran tpd_m1_up_s7_lh  TRIG v(m1_a4)   VAL=0.9 FALL=1 TARG v(m1_s7) VAL=0.9 RISE=1
+    meas tran tpd_m1_up_c8_lh  TRIG v(m1_a4)   VAL=0.9 RISE=1 TARG v(m1_c8) VAL=0.9 RISE=1
+    meas tran tpd_m1_up_c8_hl  TRIG v(m1_a4)   VAL=0.9 FALL=1 TARG v(m1_c8) VAL=0.9 FALL=1
+    meas tran v_m1_c01_max     MAX  v(m1_c01)  FROM=1ns TO=10ns
+
+    let tpd_max_mode0 = max(tpd_m0_s7_lh, max(tpd_m0_s7_hl, max(tpd_m0_c8_lh, tpd_m0_c8_hl)))
+    let tpd_max_mode1 = max(tpd_m1_low_s3_lh, max(tpd_m1_low_s3_hl, max(tpd_m1_up_s7_lh, tpd_m1_up_c8_hl)))
+    print tpd_max_mode0 tpd_max_mode1 v_m1_c01_max
+.endc
+.end

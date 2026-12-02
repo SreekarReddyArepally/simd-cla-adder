@@ -1,0 +1,88 @@
+.include TSMC_180nm.txt
+.include p1_q9_cla_core.spice
+.include gates.sub
+
+.param SUPPLY = 1.8V
+
+Vdd vdd 0 DC 'SUPPLY'
+
+* Static inputs A = 1111_2 (all 1.8V)
+Va0 a0 0 DC 1.8
+Va1 a1 0 DC 1.8
+Va2 a2 0 DC 1.8
+Va3 a3 0 DC 1.8
+
+* Static inputs B = 0000_2 (all 0V)
+Vb0 b0 0 DC 0
+Vb1 b1 0 DC 0
+Vb2 b2 0 DC 0
+Vb3 b3 0 DC 0
+
+* Toggling C0: Rising edge at 2ns, falling edge at 6ns, period 8ns
+Vc0 c0 0 PULSE(0 1.8 2ns 50ps 50ps 3.95ns 8ns)
+
+* Instantiate Extracted Post-Layout CLA Core
+Xcla_post a0 a1 a2 a3 b0 b1 b2 b3 c0 s0 s1 s2 s3 c4 vdd 0 p1_q9_cla_core
+
+* Specified Load Inverters on each output sum bit (Wp/Wn = 20*LAMBDA / 10*LAMBDA)
+Xload_s0 s0 out_load_s0 vdd 0 INV_LOAD
+Xload_s1 s1 out_load_s1 vdd 0 INV_LOAD
+Xload_s2 s2 out_load_s2 vdd 0 INV_LOAD
+Xload_s3 s3 out_load_s3 vdd 0 INV_LOAD
+Xload_c4 c4 out_load_c4 vdd 0 INV_LOAD
+
+.control
+tran 5p 10n
+
+set curplottitle= "SreekarReddyArepally_2025102074_PartI_Q9_Q10_Q11_Post"
+
+* Auto-plot critical path waveforms for Q9 report screenshot
+plot v(c0) v(s0)+2 v(s1)+4 v(s2)+6 v(s3)+8 v(c4)+10
+
+* --- Post-Layout Delay Measurements on Rising C0 (0 -> 1) ---
+meas tran tpd_post_s0_hl TRIG v(c0) VAL=0.9 RISE=1 TARG v(s0) VAL=0.9 FALL=1
+meas tran tpd_post_s1_hl TRIG v(c0) VAL=0.9 RISE=1 TARG v(s1) VAL=0.9 FALL=1
+meas tran tpd_post_s2_hl TRIG v(c0) VAL=0.9 RISE=1 TARG v(s2) VAL=0.9 FALL=1
+meas tran tpd_post_s3_hl TRIG v(c0) VAL=0.9 RISE=1 TARG v(s3) VAL=0.9 FALL=1
+meas tran tpd_post_c4_lh TRIG v(c0) VAL=0.9 RISE=1 TARG v(c4) VAL=0.9 RISE=1
+
+* --- Post-Layout Delay Measurements on Falling C0 (1 -> 0) ---
+meas tran tpd_post_s0_lh TRIG v(c0) VAL=0.9 FALL=1 TARG v(s0) VAL=0.9 RISE=1
+meas tran tpd_post_s1_lh TRIG v(c0) VAL=0.9 FALL=1 TARG v(s1) VAL=0.9 RISE=1
+meas tran tpd_post_s2_lh TRIG v(c0) VAL=0.9 FALL=1 TARG v(s2) VAL=0.9 RISE=1
+meas tran tpd_post_s3_lh TRIG v(c0) VAL=0.9 FALL=1 TARG v(s3) VAL=0.9 RISE=1
+meas tran tpd_post_c4_hl TRIG v(c0) VAL=0.9 FALL=1 TARG v(c4) VAL=0.9 FALL=1
+
+* --- Q9 & Q10: True Worst-Case Critical Path Delay & fmax ---
+* Note: tsetup=75ps, thold=45ps from post-layout DFF characterization (p1_q5_dff_post)
+let tpd_post_max = max(tpd_post_s0_hl, max(tpd_post_s1_hl, max(tpd_post_s2_hl, max(tpd_post_s3_hl, max(tpd_post_c4_lh, max(tpd_post_s0_lh, max(tpd_post_s1_lh, max(tpd_post_s2_lh, max(tpd_post_s3_lh, tpd_post_c4_hl)))))))))
+let tclk_fmax = tpd_post_max + 75p + 45p
+let fmax_post = 1 / tclk_fmax
+print tpd_post_max tclk_fmax fmax_post
+
+* --- Q11 (Part A): Average Power over 8ns (125 MHz) & Energy/Cycle ---
+meas tran i_vdd_post AVG i(Vdd) FROM=2ns TO=10ns
+let p_post_8ns = -1.8 * i_vdd_post
+print p_post_8ns
+
+* --- Q11 (Part B): Measure Dynamic Power at fmax (1 transition per Tclk = 801.4ps, 10 clock cycles) ---
+let pw_fmax  = tclk_fmax - 50p
+let per_fmax = 2 * tclk_fmax
+let t_start  = 2 * tclk_fmax
+let t_end    = 12 * tclk_fmax
+let t_stop   = t_end + 100p
+set pw_val    = $&pw_fmax
+set per_val   = $&per_fmax
+set tstart_v  = $&t_start
+set tend_v    = $&t_end
+set tstop_v   = $&t_stop
+set tpdmax_v  = $&tpd_post_max
+alter @vc0[pulse] = [ 0 1.8 0 50p 50p $pw_val $per_val ]
+tran 5p $tstop_v
+meas tran i_vdd_fmax AVG i(Vdd) FROM=$tstart_v TO=$tend_v
+let p_post_fmax = -1.8 * i_vdd_fmax
+let pdp_post_fmax = p_post_fmax * $tpdmax_v
+print p_post_fmax pdp_post_fmax
+
+.endc
+.end

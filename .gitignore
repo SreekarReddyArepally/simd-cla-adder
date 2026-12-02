@@ -1,0 +1,14 @@
+# Excluded per repository instructions
+*.ext
+CLA_Mid_Eval.pdf
+PART3/
+
+# Generated simulation & LaTeX temporary files
+*.log
+*.vcd
+*.aux
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz

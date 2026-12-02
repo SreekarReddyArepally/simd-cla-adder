@@ -1,0 +1,337 @@
+.param LAMBDA = 0.09u
+.param L_MIN  = {2*LAMBDA}
+
+* inv
+.param W_N_INV = {4*LAMBDA}
+.param W_P_INV = {8*LAMBDA}
+
+* load inv (Wp/Wn = 20*LAMBDA / 10*LAMBDA)
+.param W_N_LOAD = {10*LAMBDA}
+.param W_P_LOAD = {20*LAMBDA}
+
+* NAND2 
+.param W_N_NAND = {6*LAMBDA}
+.param W_P_NAND = {8*LAMBDA}
+
+* NOR2 
+.param W_N_NOR = {4*LAMBDA}
+.param W_P_NOR = {16*LAMBDA}
+
+* XOR2 
+.param W_N_XOR = {6*LAMBDA}
+.param W_P_XOR = {12*LAMBDA}
+
+* Transmission Gate
+.param W_N_TG = {4*LAMBDA}
+.param W_P_TG = {8*LAMBDA}
+
+* Carry Stage 
+.param W_N1_CS = {4*LAMBDA}
+.param W_N2_CS = {6*LAMBDA}
+.param W_P1_CS = {8*LAMBDA}
+.param W_INV_N_CS = {6*LAMBDA}
+.param W_INV_P_CS = {12*LAMBDA}
+
+* D Flip-Flop
+.param W_N_DFF = {4*LAMBDA}
+.param W_P_DFF = {8*LAMBDA}
+.param W_N_DFF_OUT = {6*LAMBDA}
+.param W_P_DFF_OUT = {12*LAMBDA}
+
+
+* inv
+.subckt INV in out vdd gnd
+    M_n out in gnd gnd CMOSN W={W_N_INV} L={L_MIN} AS={5*W_N_INV*LAMBDA} AD={5*W_N_INV*LAMBDA} PS={10*LAMBDA+2*W_N_INV} PD={10*LAMBDA+2*W_N_INV}
+    M_p out in vdd vdd CMOSP W={W_P_INV} L={L_MIN} AS={5*W_P_INV*LAMBDA} AD={5*W_P_INV*LAMBDA} PS={10*LAMBDA+2*W_P_INV} PD={10*LAMBDA+2*W_P_INV}
+.ends INV
+
+* load inv
+.subckt INV_LOAD in out vdd gnd
+    M_n out in gnd gnd CMOSN W={W_N_LOAD} L={L_MIN} AS={5*W_N_LOAD*LAMBDA} AD={5*W_N_LOAD*LAMBDA} PS={10*LAMBDA+2*W_N_LOAD} PD={10*LAMBDA+2*W_N_LOAD}
+    M_p out in vdd vdd CMOSP W={W_P_LOAD} L={L_MIN} AS={5*W_P_LOAD*LAMBDA} AD={5*W_P_LOAD*LAMBDA} PS={10*LAMBDA+2*W_P_LOAD} PD={10*LAMBDA+2*W_P_LOAD}
+.ends INV_LOAD
+
+* 2 inp nand
+.subckt NAND2 a b out vdd gnd
+    M_p1 out a vdd vdd CMOSP W={W_P_NAND} L={L_MIN} AS={5*W_P_NAND*LAMBDA} AD={5*W_P_NAND*LAMBDA} PS={10*LAMBDA+2*W_P_NAND} PD={10*LAMBDA+2*W_P_NAND}
+    M_p2 out b vdd vdd CMOSP W={W_P_NAND} L={L_MIN} AS={5*W_P_NAND*LAMBDA} AD={5*W_P_NAND*LAMBDA} PS={10*LAMBDA+2*W_P_NAND} PD={10*LAMBDA+2*W_P_NAND}
+    M_n1 out a mid gnd CMOSN W={W_N_NAND} L={L_MIN} AS={5*W_N_NAND*LAMBDA} AD={5*W_N_NAND*LAMBDA} PS={10*LAMBDA+2*W_N_NAND} PD={10*LAMBDA+2*W_N_NAND}
+    M_n2 mid b gnd gnd CMOSN W={W_N_NAND} L={L_MIN} AS={5*W_N_NAND*LAMBDA} AD={5*W_N_NAND*LAMBDA} PS={10*LAMBDA+2*W_N_NAND} PD={10*LAMBDA+2*W_N_NAND}
+.ends NAND2
+
+* 2 inp and nand+not
+.subckt AND2 a b out vdd gnd
+    Xnand a b nand_out vdd gnd NAND2
+    Xinv  nand_out out vdd gnd INV
+.ends AND2
+
+* 2 inp nor
+.subckt NOR2 a b out vdd gnd
+    M_p1 mid a vdd vdd CMOSP W={W_P_NOR} L={L_MIN} AS={5*W_P_NOR*LAMBDA} AD={5*W_P_NOR*LAMBDA} PS={10*LAMBDA+2*W_P_NOR} PD={10*LAMBDA+2*W_P_NOR}
+    M_p2 out b mid vdd CMOSP W={W_P_NOR} L={L_MIN} AS={5*W_P_NOR*LAMBDA} AD={5*W_P_NOR*LAMBDA} PS={10*LAMBDA+2*W_P_NOR} PD={10*LAMBDA+2*W_P_NOR}
+    M_n1 out a gnd gnd CMOSN W={W_N_NOR} L={L_MIN} AS={5*W_N_NOR*LAMBDA} AD={5*W_N_NOR*LAMBDA} PS={10*LAMBDA+2*W_N_NOR} PD={10*LAMBDA+2*W_N_NOR}
+    M_n2 out b gnd gnd CMOSN W={W_N_NOR} L={L_MIN} AS={5*W_N_NOR*LAMBDA} AD={5*W_N_NOR*LAMBDA} PS={10*LAMBDA+2*W_N_NOR} PD={10*LAMBDA+2*W_N_NOR}
+.ends NOR2
+
+* 2inp or
+.subckt OR2 a b out vdd gnd
+    Xnor a b nor_out vdd gnd NOR2
+    Xinv nor_out out vdd gnd INV
+.ends OR2
+
+* transm gate
+.subckt TG in out ctrl ctrl_bar vdd gnd
+    M_n in ctrl out gnd CMOSN W={W_N_TG} L={L_MIN} AS={5*W_N_TG*LAMBDA} AD={5*W_N_TG*LAMBDA} PS={10*LAMBDA+2*W_N_TG} PD={10*LAMBDA+2*W_N_TG}
+    M_p in ctrl_bar out vdd CMOSP W={W_P_TG} L={L_MIN} AS={5*W_P_TG*LAMBDA} AD={5*W_P_TG*LAMBDA} PS={10*LAMBDA+2*W_P_TG} PD={10*LAMBDA+2*W_P_TG}
+.ends TG
+
+* 2-input xor
+.subckt XOR2 a b out vdd gnd
+    * Sized local inverters (Wn=6L, Wp=12L)
+    M_inv_an a_bar a gnd gnd CMOSN W={6*LAMBDA} L={L_MIN} AS={5*6*LAMBDA*LAMBDA} AD={5*6*LAMBDA*LAMBDA} PS={10*LAMBDA+2*6*LAMBDA} PD={10*LAMBDA+2*6*LAMBDA}
+    M_inv_ap a_bar a vdd vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+
+    M_inv_bn b_bar b gnd gnd CMOSN W={6*LAMBDA} L={L_MIN} AS={5*6*LAMBDA*LAMBDA} AD={5*6*LAMBDA*LAMBDA} PS={10*LAMBDA+2*6*LAMBDA} PD={10*LAMBDA+2*6*LAMBDA}
+    M_inv_bp b_bar b vdd vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+
+    * Sized-up Transmission Gates: Wn=8*LAMBDA, Wp=16*LAMBDA for low Ron & strong load drive
+    M_tg1_n b a_bar out gnd CMOSN W={8*LAMBDA} L={L_MIN} AS={5*8*LAMBDA*LAMBDA} AD={5*8*LAMBDA*LAMBDA} PS={10*LAMBDA+2*8*LAMBDA} PD={10*LAMBDA+2*8*LAMBDA}
+    M_tg1_p b a out vdd CMOSP W={16*LAMBDA} L={L_MIN} AS={5*16*LAMBDA*LAMBDA} AD={5*16*LAMBDA*LAMBDA} PS={10*LAMBDA+2*16*LAMBDA} PD={10*LAMBDA+2*16*LAMBDA}
+
+    M_tg2_n b_bar a out gnd CMOSN W={8*LAMBDA} L={L_MIN} AS={5*8*LAMBDA*LAMBDA} AD={5*8*LAMBDA*LAMBDA} PS={10*LAMBDA+2*8*LAMBDA} PD={10*LAMBDA+2*8*LAMBDA}
+    M_tg2_p b_bar a_bar out vdd CMOSP W={16*LAMBDA} L={L_MIN} AS={5*16*LAMBDA*LAMBDA} AD={5*16*LAMBDA*LAMBDA} PS={10*LAMBDA+2*16*LAMBDA} PD={10*LAMBDA+2*16*LAMBDA}
+.ends XOR2
+
+* prop and gen
+.subckt PG_CELL a b p g vdd gnd
+    Xxor a b p vdd gnd XOR2
+    Xand a b g vdd gnd AND2
+.ends PG_CELL
+
+*carry stages
+.subckt CARRY_STAGE g p c_in c_out vdd gnd
+    M_n_g aoi_bar g gnd gnd CMOSN W={W_N1_CS} L={L_MIN} AS={5*W_N1_CS*LAMBDA} AD={5*W_N1_CS*LAMBDA} PS={10*LAMBDA+2*W_N1_CS} PD={10*LAMBDA+2*W_N1_CS}
+    M_n_p aoi_bar p mid gnd CMOSN W={W_N2_CS} L={L_MIN} AS={5*W_N2_CS*LAMBDA} AD={5*W_N2_CS*LAMBDA} PS={10*LAMBDA+2*W_N2_CS} PD={10*LAMBDA+2*W_N2_CS}
+    M_n_c mid c_in gnd gnd CMOSN W={W_N2_CS} L={L_MIN} AS={5*W_N2_CS*LAMBDA} AD={5*W_N2_CS*LAMBDA} PS={10*LAMBDA+2*W_N2_CS} PD={10*LAMBDA+2*W_N2_CS}
+
+    M_p_g p_mid g vdd vdd CMOSP W={W_P1_CS} L={L_MIN} AS={5*W_P1_CS*LAMBDA} AD={5*W_P1_CS*LAMBDA} PS={10*LAMBDA+2*W_P1_CS} PD={10*LAMBDA+2*W_P1_CS}
+    M_p_p aoi_bar p p_mid vdd CMOSP W={W_P1_CS} L={L_MIN} AS={5*W_P1_CS*LAMBDA} AD={5*W_P1_CS*LAMBDA} PS={10*LAMBDA+2*W_P1_CS} PD={10*LAMBDA+2*W_P1_CS}
+    M_p_c aoi_bar c_in p_mid vdd CMOSP W={W_P1_CS} L={L_MIN} AS={5*W_P1_CS*LAMBDA} AD={5*W_P1_CS*LAMBDA} PS={10*LAMBDA+2*W_P1_CS} PD={10*LAMBDA+2*W_P1_CS}
+
+    M_inv_n c_out aoi_bar gnd gnd CMOSN W={W_INV_N_CS} L={L_MIN} AS={5*W_INV_N_CS*LAMBDA} AD={5*W_INV_N_CS*LAMBDA} PS={10*LAMBDA+2*W_INV_N_CS} PD={10*LAMBDA+2*W_INV_N_CS}
+    M_inv_p c_out aoi_bar vdd vdd CMOSP W={W_INV_P_CS} L={L_MIN} AS={5*W_INV_P_CS*LAMBDA} AD={5*W_INV_P_CS*LAMBDA} PS={10*LAMBDA+2*W_INV_P_CS} PD={10*LAMBDA+2*W_INV_P_CS}
+.ends CARRY_STAGE
+
+.subckt CARRY_GEN_C1 g0 p0 c0 c1 vdd gnd
+    M_n_g aoi_bar g0 gnd gnd CMOSN W={4*LAMBDA} L={L_MIN} AS={5*4*LAMBDA*LAMBDA} AD={5*4*LAMBDA*LAMBDA} PS={10*LAMBDA+2*4*LAMBDA} PD={10*LAMBDA+2*4*LAMBDA}
+    * c0 at top (aoi_bar), p0 at bottom (gnd)
+    M_n_c aoi_bar c0 mid gnd CMOSN W={6*LAMBDA} L={L_MIN} AS={5*6*LAMBDA*LAMBDA} AD={5*6*LAMBDA*LAMBDA} PS={10*LAMBDA+2*6*LAMBDA} PD={10*LAMBDA+2*6*LAMBDA}
+    M_n_p mid p0 gnd gnd CMOSN W={8*LAMBDA} L={L_MIN} AS={5*8*LAMBDA*LAMBDA} AD={5*8*LAMBDA*LAMBDA} PS={10*LAMBDA+2*8*LAMBDA} PD={10*LAMBDA+2*8*LAMBDA}
+
+    M_p_g p_mid g0 vdd vdd CMOSP W={10*LAMBDA} L={L_MIN} AS={5*10*LAMBDA*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+    M_p_p aoi_bar p0 p_mid vdd CMOSP W={10*LAMBDA} L={L_MIN} AS={5*10*LAMBDA*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+    M_p_c aoi_bar c0 p_mid vdd CMOSP W={10*LAMBDA} L={L_MIN} AS={5*10*LAMBDA*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+
+    * Sized-up inverter (Wn=6L, Wp=12L)
+    M_inv_n c1 aoi_bar gnd gnd CMOSN W={6*LAMBDA} L={L_MIN} AS={5*6*LAMBDA*LAMBDA} AD={5*6*LAMBDA*LAMBDA} PS={10*LAMBDA+2*6*LAMBDA} PD={10*LAMBDA+2*6*LAMBDA}
+    M_inv_p c1 aoi_bar vdd vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+.ends CARRY_GEN_C1
+
+.subckt CARRY_GEN_C2 g1 p1 g0 p0 c0 c2 vdd gnd
+    M_n_g1 aoi_bar g1 gnd gnd CMOSN W={4*LAMBDA} L={L_MIN} AS={5*4*LAMBDA*LAMBDA} AD={5*4*LAMBDA*LAMBDA} PS={10*LAMBDA+2*4*LAMBDA} PD={10*LAMBDA+2*4*LAMBDA}
+
+    * 2-stack: p1 * g0
+    M_n_p1 aoi_bar p1 n2_mid gnd CMOSN W={6*LAMBDA} L={L_MIN} AS={5*6*LAMBDA*LAMBDA} AD={5*6*LAMBDA*LAMBDA} PS={10*LAMBDA+2*6*LAMBDA} PD={10*LAMBDA+2*6*LAMBDA}
+    M_n_g0 n2_mid g0 gnd gnd CMOSN W={8*LAMBDA} L={L_MIN} AS={5*8*LAMBDA*LAMBDA} AD={5*8*LAMBDA*LAMBDA} PS={10*LAMBDA+2*8*LAMBDA} PD={10*LAMBDA+2*8*LAMBDA}
+
+    * 3-stack: c0 at top (aoi_bar), p1 mid, p0 at bottom (gnd) - tapered W: 7L, 8L, 10L
+    M_n_c0_3 aoi_bar c0 n3_mid1 gnd CMOSN W={7*LAMBDA} L={L_MIN} AS={5*7*LAMBDA*LAMBDA} AD={5*7*LAMBDA*LAMBDA} PS={10*LAMBDA+2*7*LAMBDA} PD={10*LAMBDA+2*7*LAMBDA}
+    M_n_p1_3 n3_mid1 p1 n3_mid2 gnd CMOSN W={8*LAMBDA} L={L_MIN} AS={5*8*LAMBDA*LAMBDA} AD={5*8*LAMBDA*LAMBDA} PS={10*LAMBDA+2*8*LAMBDA} PD={10*LAMBDA+2*8*LAMBDA}
+    M_n_p0_3 n3_mid2 p0 gnd gnd CMOSN W={10*LAMBDA} L={L_MIN} AS={5*10*LAMBDA*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+
+    M_p_g1 p_mid1 g1 vdd vdd CMOSP W={14*LAMBDA} L={L_MIN} AS={5*14*LAMBDA*LAMBDA} AD={5*14*LAMBDA*LAMBDA} PS={10*LAMBDA+2*14*LAMBDA} PD={10*LAMBDA+2*14*LAMBDA}
+
+    M_p_p1 p_mid2 p1 p_mid1 vdd CMOSP W={14*LAMBDA} L={L_MIN} AS={5*14*LAMBDA*LAMBDA} AD={5*14*LAMBDA*LAMBDA} PS={10*LAMBDA+2*14*LAMBDA} PD={10*LAMBDA+2*14*LAMBDA}
+    M_p_g0 p_mid2 g0 p_mid1 vdd CMOSP W={14*LAMBDA} L={L_MIN} AS={5*14*LAMBDA*LAMBDA} AD={5*14*LAMBDA*LAMBDA} PS={10*LAMBDA+2*14*LAMBDA} PD={10*LAMBDA+2*14*LAMBDA}
+
+    M_p_p1_3 aoi_bar p1 p_mid2 vdd CMOSP W={10*LAMBDA} L={L_MIN} AS={5*10*LAMBDA*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+    M_p_p0_3 aoi_bar p0 p_mid2 vdd CMOSP W={10*LAMBDA} L={L_MIN} AS={5*10*LAMBDA*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+    M_p_c0_3 aoi_bar c0 p_mid2 vdd CMOSP W={10*LAMBDA} L={L_MIN} AS={5*10*LAMBDA*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+
+    * Sized-up inverter (Wn=6L, Wp=12L)
+    M_inv_n c2 aoi_bar gnd gnd CMOSN W={6*LAMBDA} L={L_MIN} AS={5*6*LAMBDA*LAMBDA} AD={5*6*LAMBDA*LAMBDA} PS={10*LAMBDA+2*6*LAMBDA} PD={10*LAMBDA+2*6*LAMBDA}
+    M_inv_p c2 aoi_bar vdd vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+.ends CARRY_GEN_C2
+
+.subckt CARRY_GEN_C3 g2 p2 g1 p1 g0 p0 c0 c3 vdd gnd
+    M_n_g2 aoi_bar g2 gnd gnd CMOSN W={4*LAMBDA} L={L_MIN} AS={5*4*LAMBDA*LAMBDA} AD={5*4*LAMBDA*LAMBDA} PS={10*LAMBDA+2*4*LAMBDA} PD={10*LAMBDA+2*4*LAMBDA}
+
+    * 2-stack: p2 * g1
+    M_n_p2_2 aoi_bar p2 n2_mid gnd CMOSN W={6*LAMBDA} L={L_MIN} AS={5*6*LAMBDA*LAMBDA} AD={5*6*LAMBDA*LAMBDA} PS={10*LAMBDA+2*6*LAMBDA} PD={10*LAMBDA+2*6*LAMBDA}
+    M_n_g1_2 n2_mid g1 gnd gnd CMOSN W={8*LAMBDA} L={L_MIN} AS={5*8*LAMBDA*LAMBDA} AD={5*8*LAMBDA*LAMBDA} PS={10*LAMBDA+2*8*LAMBDA} PD={10*LAMBDA+2*8*LAMBDA}
+
+    * 3-stack: p2 * p1 * g0
+    M_n_p2_3 aoi_bar p2 n3_mid1 gnd CMOSN W={7*LAMBDA} L={L_MIN} AS={5*7*LAMBDA*LAMBDA} AD={5*7*LAMBDA*LAMBDA} PS={10*LAMBDA+2*7*LAMBDA} PD={10*LAMBDA+2*7*LAMBDA}
+    M_n_p1_3 n3_mid1 p1 n3_mid2 gnd CMOSN W={9*LAMBDA} L={L_MIN} AS={5*9*LAMBDA*LAMBDA} AD={5*9*LAMBDA*LAMBDA} PS={10*LAMBDA+2*9*LAMBDA} PD={10*LAMBDA+2*9*LAMBDA}
+    M_n_g0_3 n3_mid2 g0 gnd gnd CMOSN W={11*LAMBDA} L={L_MIN} AS={5*11*LAMBDA*LAMBDA} AD={5*11*LAMBDA*LAMBDA} PS={10*LAMBDA+2*11*LAMBDA} PD={10*LAMBDA+2*11*LAMBDA}
+
+    * 4-stack: c0 at top (aoi_bar), p2, p1, p0 at bottom - tapered W: 8L, 10L, 12L, 14L
+    M_n_c0_4 aoi_bar c0 n4_mid1 gnd CMOSN W={8*LAMBDA} L={L_MIN} AS={5*8*LAMBDA*LAMBDA} AD={5*8*LAMBDA*LAMBDA} PS={10*LAMBDA+2*8*LAMBDA} PD={10*LAMBDA+2*8*LAMBDA}
+    M_n_p2_4 n4_mid1 p2 n4_mid2 gnd CMOSN W={10*LAMBDA} L={L_MIN} AS={5*10*LAMBDA*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+    M_n_p1_4 n4_mid2 p1 n4_mid3 gnd CMOSN W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+    M_n_p0_4 n4_mid3 p0 gnd gnd CMOSN W={14*LAMBDA} L={L_MIN} AS={5*14*LAMBDA*LAMBDA} AD={5*14*LAMBDA*LAMBDA} PS={10*LAMBDA+2*14*LAMBDA} PD={10*LAMBDA+2*14*LAMBDA}
+
+    * PMOS network: widened series branches to reduce pullup resistance
+    M_p_g2 p_mid1 g2 vdd vdd CMOSP W={20*LAMBDA} L={L_MIN} AS={5*20*LAMBDA*LAMBDA} AD={5*20*LAMBDA*LAMBDA} PS={10*LAMBDA+2*20*LAMBDA} PD={10*LAMBDA+2*20*LAMBDA}
+
+    M_p_p2_2 p_mid2 p2 p_mid1 vdd CMOSP W={20*LAMBDA} L={L_MIN} AS={5*20*LAMBDA*LAMBDA} AD={5*20*LAMBDA*LAMBDA} PS={10*LAMBDA+2*20*LAMBDA} PD={10*LAMBDA+2*20*LAMBDA}
+    M_p_g1_2 p_mid2 g1 p_mid1 vdd CMOSP W={20*LAMBDA} L={L_MIN} AS={5*20*LAMBDA*LAMBDA} AD={5*20*LAMBDA*LAMBDA} PS={10*LAMBDA+2*20*LAMBDA} PD={10*LAMBDA+2*20*LAMBDA}
+
+    M_p_p2_3 p_mid3 p2 p_mid2 vdd CMOSP W={20*LAMBDA} L={L_MIN} AS={5*20*LAMBDA*LAMBDA} AD={5*20*LAMBDA*LAMBDA} PS={10*LAMBDA+2*20*LAMBDA} PD={10*LAMBDA+2*20*LAMBDA}
+    M_p_p1_3 p_mid3 p1 p_mid2 vdd CMOSP W={20*LAMBDA} L={L_MIN} AS={5*20*LAMBDA*LAMBDA} AD={5*20*LAMBDA*LAMBDA} PS={10*LAMBDA+2*20*LAMBDA} PD={10*LAMBDA+2*20*LAMBDA}
+    M_p_g0_3 p_mid3 g0 p_mid2 vdd CMOSP W={20*LAMBDA} L={L_MIN} AS={5*20*LAMBDA*LAMBDA} AD={5*20*LAMBDA*LAMBDA} PS={10*LAMBDA+2*20*LAMBDA} PD={10*LAMBDA+2*20*LAMBDA}
+
+    M_p_p2_4 aoi_bar p2 p_mid3 vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+    M_p_p1_4 aoi_bar p1 p_mid3 vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+    M_p_p0_4 aoi_bar p0 p_mid3 vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+    M_p_c0_4 aoi_bar c0 p_mid3 vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+
+    * Sized-up inverter (Wn=6L, Wp=12L)
+    M_inv_n c3 aoi_bar gnd gnd CMOSN W={6*LAMBDA} L={L_MIN} AS={5*6*LAMBDA*LAMBDA} AD={5*6*LAMBDA*LAMBDA} PS={10*LAMBDA+2*6*LAMBDA} PD={10*LAMBDA+2*6*LAMBDA}
+    M_inv_p c3 aoi_bar vdd vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+.ends CARRY_GEN_C3
+
+.subckt CARRY_GEN_C4 g3 p3 g2 p2 g1 p1 g0 p0 c0 c4 vdd gnd
+    M_n_g3 aoi_bar g3 gnd gnd CMOSN W={4*LAMBDA} L={L_MIN} AS={5*4*LAMBDA*LAMBDA} AD={5*4*LAMBDA*LAMBDA} PS={10*LAMBDA+2*4*LAMBDA} PD={10*LAMBDA+2*4*LAMBDA}
+
+    * 2-stack: p3 * g2
+    M_n_p3_2 aoi_bar p3 n2_mid gnd CMOSN W={6*LAMBDA} L={L_MIN} AS={5*6*LAMBDA*LAMBDA} AD={5*6*LAMBDA*LAMBDA} PS={10*LAMBDA+2*6*LAMBDA} PD={10*LAMBDA+2*6*LAMBDA}
+    M_n_g2_2 n2_mid g2 gnd gnd CMOSN W={8*LAMBDA} L={L_MIN} AS={5*8*LAMBDA*LAMBDA} AD={5*8*LAMBDA*LAMBDA} PS={10*LAMBDA+2*8*LAMBDA} PD={10*LAMBDA+2*8*LAMBDA}
+
+    * 3-stack: p3 * p2 * g1
+    M_n_p3_3 aoi_bar p3 n3_mid1 gnd CMOSN W={7*LAMBDA} L={L_MIN} AS={5*7*LAMBDA*LAMBDA} AD={5*7*LAMBDA*LAMBDA} PS={10*LAMBDA+2*7*LAMBDA} PD={10*LAMBDA+2*7*LAMBDA}
+    M_n_p2_3 n3_mid1 p2 n3_mid2 gnd CMOSN W={9*LAMBDA} L={L_MIN} AS={5*9*LAMBDA*LAMBDA} AD={5*9*LAMBDA*LAMBDA} PS={10*LAMBDA+2*9*LAMBDA} PD={10*LAMBDA+2*9*LAMBDA}
+    M_n_g1_3 n3_mid2 g1 gnd gnd CMOSN W={11*LAMBDA} L={L_MIN} AS={5*11*LAMBDA*LAMBDA} AD={5*11*LAMBDA*LAMBDA} PS={10*LAMBDA+2*11*LAMBDA} PD={10*LAMBDA+2*11*LAMBDA}
+
+    * 4-stack: p3 * p2 * p1 * g0
+    M_n_p3_4 aoi_bar p3 n4_mid1 gnd CMOSN W={8*LAMBDA} L={L_MIN} AS={5*8*LAMBDA*LAMBDA} AD={5*8*LAMBDA*LAMBDA} PS={10*LAMBDA+2*8*LAMBDA} PD={10*LAMBDA+2*8*LAMBDA}
+    M_n_p2_4 n4_mid1 p2 n4_mid2 gnd CMOSN W={10*LAMBDA} L={L_MIN} AS={5*10*LAMBDA*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+    M_n_p1_4 n4_mid2 p1 n4_mid3 gnd CMOSN W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+    M_n_g0_4 n4_mid3 g0 gnd gnd CMOSN W={14*LAMBDA} L={L_MIN} AS={5*14*LAMBDA*LAMBDA} AD={5*14*LAMBDA*LAMBDA} PS={10*LAMBDA+2*14*LAMBDA} PD={10*LAMBDA+2*14*LAMBDA}
+
+    * 5-stack: c0 at top (aoi_bar), p3, p2, p1, p0 at bottom - tapered W: 8L, 10L, 12L, 14L, 16L
+    M_n_c0_5 aoi_bar c0 n5_mid1 gnd CMOSN W={8*LAMBDA} L={L_MIN} AS={5*8*LAMBDA*LAMBDA} AD={5*8*LAMBDA*LAMBDA} PS={10*LAMBDA+2*8*LAMBDA} PD={10*LAMBDA+2*8*LAMBDA}
+    M_n_p3_5 n5_mid1 p3 n5_mid2 gnd CMOSN W={10*LAMBDA} L={L_MIN} AS={5*10*LAMBDA*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+    M_n_p2_5 n5_mid2 p2 n5_mid3 gnd CMOSN W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+    M_n_p1_5 n5_mid3 p1 n5_mid4 gnd CMOSN W={14*LAMBDA} L={L_MIN} AS={5*14*LAMBDA*LAMBDA} AD={5*14*LAMBDA*LAMBDA} PS={10*LAMBDA+2*14*LAMBDA} PD={10*LAMBDA+2*14*LAMBDA}
+    M_n_p0_5 n5_mid4 p0 gnd gnd CMOSN W={16*LAMBDA} L={L_MIN} AS={5*16*LAMBDA*LAMBDA} AD={5*16*LAMBDA*LAMBDA} PS={10*LAMBDA+2*16*LAMBDA} PD={10*LAMBDA+2*16*LAMBDA}
+
+    * PMOS network: widened series branches to reduce pullup resistance
+    M_p_g3 p_mid1 g3 vdd vdd CMOSP W={24*LAMBDA} L={L_MIN} AS={5*24*LAMBDA*LAMBDA} AD={5*24*LAMBDA*LAMBDA} PS={10*LAMBDA+2*24*LAMBDA} PD={10*LAMBDA+2*24*LAMBDA}
+
+    M_p_p3_2 p_mid2 p3 p_mid1 vdd CMOSP W={24*LAMBDA} L={L_MIN} AS={5*24*LAMBDA*LAMBDA} AD={5*24*LAMBDA*LAMBDA} PS={10*LAMBDA+2*24*LAMBDA} PD={10*LAMBDA+2*24*LAMBDA}
+    M_p_g2_2 p_mid2 g2 p_mid1 vdd CMOSP W={24*LAMBDA} L={L_MIN} AS={5*24*LAMBDA*LAMBDA} AD={5*24*LAMBDA*LAMBDA} PS={10*LAMBDA+2*24*LAMBDA} PD={10*LAMBDA+2*24*LAMBDA}
+
+    M_p_p3_3 p_mid3 p3 p_mid2 vdd CMOSP W={24*LAMBDA} L={L_MIN} AS={5*24*LAMBDA*LAMBDA} AD={5*24*LAMBDA*LAMBDA} PS={10*LAMBDA+2*24*LAMBDA} PD={10*LAMBDA+2*24*LAMBDA}
+    M_p_p2_3 p_mid3 p2 p_mid2 vdd CMOSP W={24*LAMBDA} L={L_MIN} AS={5*24*LAMBDA*LAMBDA} AD={5*24*LAMBDA*LAMBDA} PS={10*LAMBDA+2*24*LAMBDA} PD={10*LAMBDA+2*24*LAMBDA}
+    M_p_g1_3 p_mid3 g1 p_mid2 vdd CMOSP W={24*LAMBDA} L={L_MIN} AS={5*24*LAMBDA*LAMBDA} AD={5*24*LAMBDA*LAMBDA} PS={10*LAMBDA+2*24*LAMBDA} PD={10*LAMBDA+2*24*LAMBDA}
+
+    M_p_p3_4 p_mid4 p3 p_mid3 vdd CMOSP W={24*LAMBDA} L={L_MIN} AS={5*24*LAMBDA*LAMBDA} AD={5*24*LAMBDA*LAMBDA} PS={10*LAMBDA+2*24*LAMBDA} PD={10*LAMBDA+2*24*LAMBDA}
+    M_p_p2_4 p_mid4 p2 p_mid3 vdd CMOSP W={24*LAMBDA} L={L_MIN} AS={5*24*LAMBDA*LAMBDA} AD={5*24*LAMBDA*LAMBDA} PS={10*LAMBDA+2*24*LAMBDA} PD={10*LAMBDA+2*24*LAMBDA}
+    M_p_p1_4 p_mid4 p1 p_mid3 vdd CMOSP W={24*LAMBDA} L={L_MIN} AS={5*24*LAMBDA*LAMBDA} AD={5*24*LAMBDA*LAMBDA} PS={10*LAMBDA+2*24*LAMBDA} PD={10*LAMBDA+2*24*LAMBDA}
+    M_p_g0_4 p_mid4 g0 p_mid3 vdd CMOSP W={24*LAMBDA} L={L_MIN} AS={5*24*LAMBDA*LAMBDA} AD={5*24*LAMBDA*LAMBDA} PS={10*LAMBDA+2*24*LAMBDA} PD={10*LAMBDA+2*24*LAMBDA}
+
+    * Direct parallel pullups to aoi_bar sized to 12L each to reduce aoi_bar diffusion cap
+    M_p_p3_5 aoi_bar p3 p_mid4 vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+    M_p_p2_5 aoi_bar p2 p_mid4 vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+    M_p_p1_5 aoi_bar p1 p_mid4 vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+    M_p_p0_5 aoi_bar p0 p_mid4 vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+    M_p_c0_5 aoi_bar c0 p_mid4 vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+
+    * Sized-up inverter (Wn=8L, Wp=16L) to drive output load cleanly
+    M_inv_n c4 aoi_bar gnd gnd CMOSN W={8*LAMBDA} L={L_MIN} AS={5*8*LAMBDA*LAMBDA} AD={5*8*LAMBDA*LAMBDA} PS={10*LAMBDA+2*8*LAMBDA} PD={10*LAMBDA+2*8*LAMBDA}
+    M_inv_p c4 aoi_bar vdd vdd CMOSP W={16*LAMBDA} L={L_MIN} AS={5*16*LAMBDA*LAMBDA} AD={5*16*LAMBDA*LAMBDA} PS={10*LAMBDA+2*16*LAMBDA} PD={10*LAMBDA+2*16*LAMBDA}
+.ends CARRY_GEN_C4
+
+* cl gen
+.subckt CLA_GEN_PARALLEL p0 p1 p2 p3 g0 g1 g2 g3 c0 c1 c2 c3 c4 vdd gnd
+    Xc1 g0 p0 c0 c1 vdd gnd CARRY_GEN_C1
+    Xc2 g1 p1 g0 p0 c0 c2 vdd gnd CARRY_GEN_C2
+    Xc3 g2 p2 g1 p1 g0 p0 c0 c3 vdd gnd CARRY_GEN_C3
+    Xc4 g3 p3 g2 p2 g1 p1 g0 p0 c0 c4 vdd gnd CARRY_GEN_C4
+.ends CLA_GEN_PARALLEL
+
+
+
+
+* 2:1 mux
+.subckt MUX21 d0 d1 sel out vdd gnd
+    Xinv_sel sel sel_bar vdd gnd INV
+    Xtg0 d0 mux_int sel_bar sel vdd gnd TG
+    Xtg1 d1 mux_int sel sel_bar vdd gnd TG
+    Xinv1 mux_int out_bar vdd gnd INV
+    Xinv2 out_bar out vdd gnd INV
+.ends MUX21
+
+* D FF
+.subckt DFF d clk q vdd gnd
+    Xinv_clk1 clk clk_bar vdd gnd INV
+    Xinv_clk2 clk_bar clk_int vdd gnd INV
+
+    * Master stage
+    Xtg1 d node_m clk_bar clk_int vdd gnd TG
+    M_mn1 qm_bar node_m gnd gnd CMOSN W={W_N_DFF} L={L_MIN} AS={5*W_N_DFF*LAMBDA} AD={5*W_N_DFF*LAMBDA} PS={10*LAMBDA+2*W_N_DFF} PD={10*LAMBDA+2*W_N_DFF}
+    M_mp1 qm_bar node_m vdd vdd CMOSP W={W_P_DFF} L={L_MIN} AS={5*W_P_DFF*LAMBDA} AD={5*W_P_DFF*LAMBDA} PS={10*LAMBDA+2*W_P_DFF} PD={10*LAMBDA+2*W_P_DFF}
+
+    M_mn_fb node_m_fb qm_bar gnd gnd CMOSN W={W_N_DFF} L={L_MIN} AS={5*W_N_DFF*LAMBDA} AD={5*W_N_DFF*LAMBDA} PS={10*LAMBDA+2*W_N_DFF} PD={10*LAMBDA+2*W_N_DFF}
+    M_mp_fb node_m_fb qm_bar vdd vdd CMOSP W={W_P_DFF} L={L_MIN} AS={5*W_P_DFF*LAMBDA} AD={5*W_P_DFF*LAMBDA} PS={10*LAMBDA+2*W_P_DFF} PD={10*LAMBDA+2*W_P_DFF}
+    Xtg2 node_m_fb node_m clk_int clk_bar vdd gnd TG
+
+    * Slave stage
+    Xtg3 qm_bar node_s clk_int clk_bar vdd gnd TG
+    M_sn1 q node_s gnd gnd CMOSN W={W_N_DFF_OUT} L={L_MIN} AS={5*W_N_DFF_OUT*LAMBDA} AD={5*W_N_DFF_OUT*LAMBDA} PS={10*LAMBDA+2*W_N_DFF_OUT} PD={10*LAMBDA+2*W_N_DFF_OUT}
+    M_sp1 q node_s vdd vdd CMOSP W={W_P_DFF_OUT} L={L_MIN} AS={5*W_P_DFF_OUT*LAMBDA} AD={5*W_P_DFF_OUT*LAMBDA} PS={10*LAMBDA+2*W_P_DFF_OUT} PD={10*LAMBDA+2*W_P_DFF_OUT}
+
+    M_sn_fb node_s_fb q gnd gnd CMOSN W={W_N_DFF} L={L_MIN} AS={5*W_N_DFF*LAMBDA} AD={5*W_N_DFF*LAMBDA} PS={10*LAMBDA+2*W_N_DFF} PD={10*LAMBDA+2*W_N_DFF}
+    M_sp_fb node_s_fb q vdd vdd CMOSP W={W_P_DFF} L={L_MIN} AS={5*W_P_DFF*LAMBDA} AD={5*W_P_DFF*LAMBDA} PS={10*LAMBDA+2*W_P_DFF} PD={10*LAMBDA+2*W_P_DFF}
+    Xtg4 node_s_fb node_s clk_bar clk_int vdd gnd TG
+.ends DFF
+
+* xor2 for driving 20L/10L inverter load
+.subckt XOR2_SUM a b out vdd gnd
+    * Stronger local inverters for control signals
+    M_inv_an a_bar a gnd gnd CMOSN W={6*LAMBDA} L={L_MIN} AS={5*6*LAMBDA*LAMBDA} AD={5*6*LAMBDA*LAMBDA} PS={10*LAMBDA+2*6*LAMBDA} PD={10*LAMBDA+2*6*LAMBDA}
+    M_inv_ap a_bar a vdd vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+
+    M_inv_bn b_bar b gnd gnd CMOSN W={6*LAMBDA} L={L_MIN} AS={5*6*LAMBDA*LAMBDA} AD={5*6*LAMBDA*LAMBDA} PS={10*LAMBDA+2*6*LAMBDA} PD={10*LAMBDA+2*6*LAMBDA}
+    M_inv_bp b_bar b vdd vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+
+    * Sized-up Transmission Gates: Wn=8*LAMBDA, Wp=16*LAMBDA for low Ron
+    M_tg1_n b a_bar out gnd CMOSN W={8*LAMBDA} L={L_MIN} AS={5*8*LAMBDA*LAMBDA} AD={5*8*LAMBDA*LAMBDA} PS={10*LAMBDA+2*8*LAMBDA} PD={10*LAMBDA+2*8*LAMBDA}
+    M_tg1_p b a out vdd CMOSP W={16*LAMBDA} L={L_MIN} AS={5*16*LAMBDA*LAMBDA} AD={5*16*LAMBDA*LAMBDA} PS={10*LAMBDA+2*16*LAMBDA} PD={10*LAMBDA+2*16*LAMBDA}
+
+    M_tg2_n b_bar a out gnd CMOSN W={8*LAMBDA} L={L_MIN} AS={5*8*LAMBDA*LAMBDA} AD={5*8*LAMBDA*LAMBDA} PS={10*LAMBDA+2*8*LAMBDA} PD={10*LAMBDA+2*8*LAMBDA}
+    M_tg2_p b_bar a_bar out vdd CMOSP W={16*LAMBDA} L={L_MIN} AS={5*16*LAMBDA*LAMBDA} AD={5*16*LAMBDA*LAMBDA} PS={10*LAMBDA+2*16*LAMBDA} PD={10*LAMBDA+2*16*LAMBDA}
+.ends XOR2_SUM
+
+
+* Part-II Carry-Gating Cell (c_out = ~simd_mode & c4_in)
+.subckt CARRY_GATE c4_in simd_mode c_out vdd gnd
+    Xinv_sel simd_mode simd_b vdd gnd INV
+    Xnand c4_in simd_b n_bar vdd gnd NAND2
+    M_out_n c_out n_bar gnd gnd CMOSN W={6*LAMBDA} L={L_MIN} AS={5*6*LAMBDA*LAMBDA} AD={5*6*LAMBDA*LAMBDA} PS={10*LAMBDA+2*6*LAMBDA} PD={10*LAMBDA+2*6*LAMBDA}
+    M_out_p c_out n_bar vdd vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
+.ends CARRY_GATE
+
+* Part-I Combinational 4-bit CLA Core (Schematic)
+.subckt CLA_4BIT_CORE a0 a1 a2 a3 b0 b1 b2 b3 c0 s0 s1 s2 s3 c4 vdd gnd
+    Xpg0 a0 b0 p0 g0 vdd gnd PG_CELL
+    Xpg1 a1 b1 p1 g1 vdd gnd PG_CELL
+    Xpg2 a2 b2 p2 g2 vdd gnd PG_CELL
+    Xpg3 a3 b3 p3 g3 vdd gnd PG_CELL
+    Xclagen p0 p1 p2 p3 g0 g1 g2 g3 c0 c1 c2 c3 c4 vdd gnd CLA_GEN_PARALLEL
+    Xxor0 p0 c0 s0 vdd gnd XOR2_SUM
+    Xxor1 p1 c1 s1 vdd gnd XOR2_SUM
+    Xxor2 p2 c2 s2 vdd gnd XOR2_SUM
+    Xxor3 p3 c3 s3 vdd gnd XOR2_SUM
+.ends CLA_4BIT_CORE

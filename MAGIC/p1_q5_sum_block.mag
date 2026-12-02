@@ -1,0 +1,78 @@
+magic
+tech scmos
+timestamp 1795966031
+<< metal1 >>
+rect -29 6 -13 10
+rect -29 15 -13 19
+rect 108 1 124 5
+rect -29 53 -13 57
+rect -29 44 -13 48
+rect 108 58 124 62
+rect -29 148 -13 152
+rect -29 157 -13 161
+rect 108 143 124 147
+rect -29 195 -13 199
+rect -29 186 -13 190
+rect 108 200 124 204
+rect -16 25 132 38
+rect -16 167 132 180
+rect -36 -31 -15 -25
+rect -36 88 -15 94
+rect -36 111 -15 117
+rect -36 230 -15 236
+<< m2contact >>
+rect -32 -30 -27 -25
+rect -32 89 -27 94
+rect -32 112 -27 117
+rect -32 231 -27 236
+rect 124 29 129 34
+rect 124 171 129 176
+<< metal2 >>
+rect -33 -31 -27 236
+rect 123 28 129 176
+use xor2  xor0
+timestamp 1795701040
+transform 1 0 0 0 -1 0
+box -17 -30 112 36
+use xor2  xor1
+timestamp 1795701040
+transform 1 0 0 0 1 63
+box -17 -30 112 36
+use xor2  xor2
+timestamp 1795701040
+transform 1 0 0 0 -1 142
+box -17 -30 112 36
+use xor2  xor3
+timestamp 1795701040
+transform 1 0 0 0 1 205
+box -17 -30 112 36
+<< labels >>
+rlabel metal1 -25 8 -25 8 3 p0
+port 1 e
+rlabel metal1 -25 17 -25 17 3 c0
+port 5 e
+rlabel metal1 120 3 120 3 7 s0
+port 9 w
+rlabel metal1 -25 55 -25 55 3 p1
+port 2 e
+rlabel metal1 -25 46 -25 46 3 c1
+port 6 e
+rlabel metal1 120 60 120 60 7 s1
+port 10 w
+rlabel metal1 -25 150 -25 150 3 p2
+port 3 e
+rlabel metal1 -25 159 -25 159 3 c2
+port 7 e
+rlabel metal1 120 145 120 145 7 s2
+port 11 w
+rlabel metal1 -25 197 -25 197 3 p3
+port 4 e
+rlabel metal1 -25 188 -25 188 3 c3
+port 8 e
+rlabel metal1 120 202 120 202 7 s3
+port 12 w
+rlabel metal1 -30 233 -30 233 6 vdd
+port 13 s
+rlabel metal1 126 31 126 31 8 gnd
+port 14 n
+<< end >>

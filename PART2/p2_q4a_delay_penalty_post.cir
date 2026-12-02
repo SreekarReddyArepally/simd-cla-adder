@@ -1,0 +1,86 @@
+* ============================================================================
+* File: q4a_delay_penalty.cir
+* Description: Part-II Q4(a) — Post-Layout Delay Penalty Analysis (Delta tpd)
+*              Compares Baseline Direct 8-bit CLA (C4_0 connected directly to
+*              CLA1 Cin) vs SIMD-Reconfigurable 8-bit CLA (SIMD_MODE = 0)
+*              under worst-case vector A = 0xFF, B = 0x00, Cin,0: 0 -> 1 -> 0.
+* Technology: TSMC 180nm CMOS (VDD = 1.8V, LAMBDA = 0.09u)
+* Student: SreekarReddyArepally_2025102074
+* ============================================================================
+
+.include TSMC_180nm.txt
+.include ../PART1/p1_q9_cla_core.spice
+.include p2_q2_carry_gate.spice
+.include gates.sub
+
+.param SUPPLY = 1.8V
+
+Vdd vdd 0 DC 'SUPPLY'
+Va_hi hi 0 DC 1.8
+Vb_lo lo 0 DC 0
+Vsimd simd_mode 0 DC 0
+Vcin0 cin0 0 PULSE(0 1.8 2ns 50ps 50ps 3.95ns 8ns)
+
+* --- DUT 1: Baseline Direct 8-bit CLA (C4_0 directly connected to CLA1 Cin) ---
+Xbase_cla0 hi hi hi hi lo lo lo lo cin0   b_s0 b_s1 b_s2 b_s3 b_c40 vdd 0 p1_q9_cla_core
+Xbase_cla1 hi hi hi hi lo lo lo lo b_c40  b_s4 b_s5 b_s6 b_s7 b_c8  vdd 0 p1_q9_cla_core
+
+Xbase_l0 b_s0 lb0 vdd 0 INV_LOAD
+Xbase_l1 b_s1 lb1 vdd 0 INV_LOAD
+Xbase_l2 b_s2 lb2 vdd 0 INV_LOAD
+Xbase_l3 b_s3 lb3 vdd 0 INV_LOAD
+Xbase_l4 b_s4 lb4 vdd 0 INV_LOAD
+Xbase_l5 b_s5 lb5 vdd 0 INV_LOAD
+Xbase_l6 b_s6 lb6 vdd 0 INV_LOAD
+Xbase_l7 b_s7 lb7 vdd 0 INV_LOAD
+Xbase_l8 b_c8 lb8 vdd 0 INV_LOAD
+
+* --- DUT 2: SIMD-Reconfigurable 8-bit CLA (SIMD_MODE = 0) ---
+Xsimd_cla0 hi hi hi hi lo lo lo lo cin0   s_s0 s_s1 s_s2 s_s3 s_c40 vdd 0 p1_q9_cla_core
+Xsimd_cg   s_c40 simd_mode s_c01 vdd 0 p2_q2_carry_gate
+Xsimd_cla1 hi hi hi hi lo lo lo lo s_c01  s_s4 s_s5 s_s6 s_s7 s_c8  vdd 0 p1_q9_cla_core
+
+Xsimd_l0 s_s0 ls0 vdd 0 INV_LOAD
+Xsimd_l1 s_s1 ls1 vdd 0 INV_LOAD
+Xsimd_l2 s_s2 ls2 vdd 0 INV_LOAD
+Xsimd_l3 s_s3 ls3 vdd 0 INV_LOAD
+Xsimd_l4 s_s4 ls4 vdd 0 INV_LOAD
+Xsimd_l5 s_s5 ls5 vdd 0 INV_LOAD
+Xsimd_l6 s_s6 ls6 vdd 0 INV_LOAD
+Xsimd_l7 s_s7 ls7 vdd 0 INV_LOAD
+Xsimd_l8 s_c8 ls8 vdd 0 INV_LOAD
+
+.control
+    tran 5p 10n
+    set curplottitle= "SreekarReddyArepally_2025102074_PartII_Q4a_Baseline_vs_SIMD_Delay"
+
+    plot v(cin0) v(b_s7)+2.2 v(s_s7)+4.4 v(b_c8)+6.6 v(s_c8)+8.8
+
+    * Baseline Direct 8-bit CLA (Cin,0 -> S7 & C8)
+    meas tran tpd_base_s7_hl TRIG v(cin0) VAL=0.9 RISE=1 TARG v(b_s7) VAL=0.9 FALL=1
+    meas tran tpd_base_s7_lh TRIG v(cin0) VAL=0.9 FALL=1 TARG v(b_s7) VAL=0.9 RISE=1
+    meas tran tpd_base_c8_lh TRIG v(cin0) VAL=0.9 RISE=1 TARG v(b_c8) VAL=0.9 RISE=1
+    meas tran tpd_base_c8_hl TRIG v(cin0) VAL=0.9 FALL=1 TARG v(b_c8) VAL=0.9 FALL=1
+
+    * SIMD 8-bit CLA (SIMD_MODE = 0, Cin,0 -> S7 & C8)
+    meas tran tpd_simd_s7_hl TRIG v(cin0) VAL=0.9 RISE=1 TARG v(s_s7) VAL=0.9 FALL=1
+    meas tran tpd_simd_s7_lh TRIG v(cin0) VAL=0.9 FALL=1 TARG v(s_s7) VAL=0.9 RISE=1
+    meas tran tpd_simd_c8_lh TRIG v(cin0) VAL=0.9 RISE=1 TARG v(s_c8) VAL=0.9 RISE=1
+    meas tran tpd_simd_c8_hl TRIG v(cin0) VAL=0.9 FALL=1 TARG v(s_c8) VAL=0.9 FALL=1
+
+    * Worst-case Cin,0 -> S7 delay penalty (Q4a specification)
+    let tpd_base_s7_worst = max(tpd_base_s7_hl, tpd_base_s7_lh)
+    let tpd_simd_s7_worst = max(tpd_simd_s7_hl, tpd_simd_s7_lh)
+    let delta_tpd_s7_ps   = (tpd_simd_s7_worst - tpd_base_s7_worst) * 1e12
+    let delay_penalty_pct = ((tpd_simd_s7_worst - tpd_base_s7_worst) / tpd_base_s7_worst) * 100
+
+    * Also worst-case over both S7 and C8 for fmax calculation
+    let tpd_base_max = max(tpd_base_s7_worst, max(tpd_base_c8_lh, tpd_base_c8_hl))
+    let tpd_simd_max = max(tpd_simd_s7_worst, max(tpd_simd_c8_lh, tpd_simd_c8_hl))
+    let delta_tpd_rise_ps = (tpd_simd_s7_hl - tpd_base_s7_hl) * 1e12
+    let delay_penalty_rise_pct = ((tpd_simd_s7_hl - tpd_base_s7_hl) / tpd_base_s7_hl) * 100
+
+    print tpd_base_s7_worst tpd_simd_s7_worst delta_tpd_s7_ps delay_penalty_pct
+    print delta_tpd_rise_ps delay_penalty_rise_pct tpd_base_max tpd_simd_max
+.endc
+.end

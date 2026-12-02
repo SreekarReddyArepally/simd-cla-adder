@@ -1,0 +1,81 @@
+.include TSMC_180nm.txt
+.include gates.sub
+
+.param VDD = 1.8V
+.param PERIOD = 2.0ns
+
+Vdd vdd 0 DC 'VDD'
+
+Vclk clk 0 PULSE(0 1.8 1ns 50ps 50ps 0.95ns 2ns)
+
+.subckt CLA_4BIT_CORE a0 a1 a2 a3 b0 b1 b2 b3 c0 s0 s1 s2 s3 c4 vdd gnd
+    Xpg0 a0 b0 p0 g0 vdd gnd PG_CELL
+    Xpg1 a1 b1 p1 g1 vdd gnd PG_CELL
+    Xpg2 a2 b2 p2 g2 vdd gnd PG_CELL
+    Xpg3 a3 b3 p3 g3 vdd gnd PG_CELL
+
+    Xclagen p0 p1 p2 p3 g0 g1 g2 g3 c0 c1 c2 c3 c4 vdd gnd CLA_GEN_PARALLEL
+
+    Xxor0 p0 c0 s0 vdd gnd XOR2
+    Xxor1 p1 c1 s1 vdd gnd XOR2
+    Xxor2 p2 c2 s2 vdd gnd XOR2
+    Xxor3 p3 c3 s3 vdd gnd XOR2
+.ends CLA_4BIT_CORE
+
+.subckt CLA_4BIT_REGISTERED clk a0_in a1_in a2_in a3_in b0_in b1_in b2_in b3_in c0_in s0_out s1_out s2_out s3_out c4_out vdd gnd
+    Xdff_a0 a0_in clk a0_reg vdd gnd DFF
+    Xdff_a1 a1_in clk a1_reg vdd gnd DFF
+    Xdff_a2 a2_in clk a2_reg vdd gnd DFF
+    Xdff_a3 a3_in clk a3_reg vdd gnd DFF
+
+    Xdff_b0 b0_in clk b0_reg vdd gnd DFF
+    Xdff_b1 b1_in clk b1_reg vdd gnd DFF
+    Xdff_b2 b2_in clk b2_reg vdd gnd DFF
+    Xdff_b3 b3_in clk b3_reg vdd gnd DFF
+
+    Xdff_c0 c0_in clk c0_reg vdd gnd DFF
+
+    Xcla_core a0_reg a1_reg a2_reg a3_reg b0_reg b1_reg b2_reg b3_reg c0_reg s0_core s1_core s2_core s3_core c4_core vdd gnd CLA_4BIT_CORE
+
+    Xdff_s0 s0_core clk s0_out vdd gnd DFF
+    Xdff_s1 s1_core clk s1_out vdd gnd DFF
+    Xdff_s2 s2_core clk s2_out vdd gnd DFF
+    Xdff_s3 s3_core clk s3_out vdd gnd DFF
+    Xdff_c4 c4_core clk c4_out vdd gnd DFF
+.ends CLA_4BIT_REGISTERED
+
+Va0 a0_in 0 PWL(0 1.8  2.5n 1.8  2.6n 1.8  4.5n 1.8  4.6n 0    8n 0)
+Va1 a1_in 0 PWL(0 0    2.5n 0    2.6n 1.8  4.5n 1.8  4.6n 1.8  8n 1.8)
+Va2 a2_in 0 PWL(0 1.8  2.5n 1.8  2.6n 1.8  4.5n 1.8  4.6n 0    8n 0)
+Va3 a3_in 0 PWL(0 0    2.5n 0    2.6n 1.8  4.5n 1.8  4.6n 1.8  8n 1.8)
+
+Vb0 b0_in 0 PWL(0 1.8  2.5n 1.8  2.6n 0    4.5n 0    4.6n 1.8  8n 1.8)
+Vb1 b1_in 0 PWL(0 1.8  2.5n 1.8  2.6n 0    4.5n 0    4.6n 0    8n 0)
+Vb2 b2_in 0 PWL(0 0    2.5n 0    2.6n 0    4.5n 0    4.6n 1.8  8n 1.8)
+Vb3 b3_in 0 PWL(0 0    2.5n 0    2.6n 0    4.5n 0    4.6n 0    8n 0)
+
+Vc0 c0_in 0 PWL(0 0    2.5n 0    2.6n 1.8  4.5n 1.8  4.6n 1.8  8n 1.8)
+
+Xfull_dut clk a0_in a1_in a2_in a3_in b0_in b1_in b2_in b3_in c0_in s0_out s1_out s2_out s3_out c4_out vdd 0 CLA_4BIT_REGISTERED
+
+Xload_s0 s0_out out_load_s0 vdd 0 INV_LOAD
+Xload_s1 s1_out out_load_s1 vdd 0 INV_LOAD
+Xload_s2 s2_out out_load_s2 vdd 0 INV_LOAD
+Xload_s3 s3_out out_load_s3 vdd 0 INV_LOAD
+Xload_c4 c4_out out_load_c4 vdd 0 INV_LOAD
+
+.control
+    tran 10p 10n
+
+    set curplottitle= "SreekarReddyArepally_2025102074_Part1_Q6_Full_4b_Adder"
+
+    meas tran v_s3_c1 FIND v(s0_out) AT=4.0ns
+    meas tran v_s3_c2 FIND v(s3_out) AT=4.0ns
+    meas tran v_c4_c2 FIND v(c4_out) AT=6.0ns
+
+    meas tran t_cq_out_s3 TRIG v(clk) VAL=0.9 RISE=2 TARG v(s3_out) VAL=0.9 RISE=1
+
+    print v_s3_c1 v_s3_c2 v_c4_c2 t_cq_out_s3
+    plot v(clk) (v(s0_out)+2.2) (v(s1_out)+4.4) (v(s2_out)+6.6) (v(s3_out)+8.8) (v(c4_out)+11.0)
+.endc
+.end

@@ -1,0 +1,141 @@
+* ============================================================================
+* File: q1_simd_8bit_functional.cir
+* Description: Part-II Q1 — Functional Verification of 8-bit SIMD-Reconfigurable
+*              CLA Adder using two 4-bit CLA instances (CLA0, CLA1) and the
+*              SIMD_MODE carry-gating cell (full clocked pipeline with DFFs
+*              and 20L/10L load inverters).
+*              - SIMD_MODE = 0: 8-bit Addition Mode (C4_0 -> Cin_1)
+*              - SIMD_MODE = 1: Dual 4-bit Parallel Mode (Cin_1 forced to 0)
+* Technology: TSMC 180nm CMOS (VDD = 1.8V, LAMBDA = 0.09u)
+* Student: SreekarReddyArepally_2025102074
+* ============================================================================
+
+.include TSMC_180nm.txt
+.include gates.sub
+
+.param SUPPLY = 1.8V
+
+Vdd vdd 0 DC 'SUPPLY'
+Vclk clk 0 PULSE(0 1.8 1.5ns 50ps 50ps 1.45ns 3.0ns)
+
+* ----------------------------------------------------------------------------
+* Subcircuit: Full Registered 8-bit SIMD-Reconfigurable CLA Adder
+* ----------------------------------------------------------------------------
+.subckt CLA_8BIT_SIMD_REG clk simd_mode a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 cin0 s0 s1 s2 s3 s4 s5 s6 s7 c8 vdd gnd
+    * Input registers for A[7:0], B[7:0], Cin0
+    Xdff_a0 a0 clk a0_r vdd gnd DFF
+    Xdff_a1 a1 clk a1_r vdd gnd DFF
+    Xdff_a2 a2 clk a2_r vdd gnd DFF
+    Xdff_a3 a3 clk a3_r vdd gnd DFF
+    Xdff_a4 a4 clk a4_r vdd gnd DFF
+    Xdff_a5 a5 clk a5_r vdd gnd DFF
+    Xdff_a6 a6 clk a6_r vdd gnd DFF
+    Xdff_a7 a7 clk a7_r vdd gnd DFF
+
+    Xdff_b0 b0 clk b0_r vdd gnd DFF
+    Xdff_b1 b1 clk b1_r vdd gnd DFF
+    Xdff_b2 b2 clk b2_r vdd gnd DFF
+    Xdff_b3 b3 clk b3_r vdd gnd DFF
+    Xdff_b4 b4 clk b4_r vdd gnd DFF
+    Xdff_b5 b5 clk b5_r vdd gnd DFF
+    Xdff_b6 b6 clk b6_r vdd gnd DFF
+    Xdff_b7 b7 clk b7_r vdd gnd DFF
+
+    Xdff_c0 cin0 clk cin0_r vdd gnd DFF
+
+    * Lower 4-bit CLA (CLA0)
+    Xcla0 a0_r a1_r a2_r a3_r b0_r b1_r b2_r b3_r cin0_r s0_c s1_c s2_c s3_c c4_0 vdd gnd CLA_4BIT_CORE
+
+    * Inter-block Carry-Gating Cell (SIMD_MODE=0 -> c0_1=c4_0; SIMD_MODE=1 -> c0_1=0)
+    Xcg c4_0 simd_mode c0_1 vdd gnd CARRY_GATE
+
+    * Upper 4-bit CLA (CLA1)
+    Xcla1 a4_r a5_r a6_r a7_r b4_r b5_r b6_r b7_r c0_1 s4_c s5_c s6_c s7_c c8_c vdd gnd CLA_4BIT_CORE
+
+    * Output registers for S[7:0], C8
+    Xdff_s0 s0_c clk s0 vdd gnd DFF
+    Xdff_s1 s1_c clk s1 vdd gnd DFF
+    Xdff_s2 s2_c clk s2 vdd gnd DFF
+    Xdff_s3 s3_c clk s3 vdd gnd DFF
+    Xdff_s4 s4_c clk s4 vdd gnd DFF
+    Xdff_s5 s5_c clk s5 vdd gnd DFF
+    Xdff_s6 s6_c clk s6 vdd gnd DFF
+    Xdff_s7 s7_c clk s7 vdd gnd DFF
+    Xdff_c8 c8_c clk c8 vdd gnd DFF
+.ends CLA_8BIT_SIMD_REG
+
+* ----------------------------------------------------------------------------
+* Test Vectors (Clock rising edges at 1.5ns, 4.5ns, 7.5ns, 10.5ns, 13.5ns):
+*   Cycle 1 (in@1.5n -> out@4.5n, read 6.0n): SIMD=0, 0x0F + 0x01 + 0 = 0x010
+*   Cycle 2 (in@4.5n -> out@7.5n, read 9.0n): SIMD=0, 0xFF + 0x00 + 1 = 0x100
+*   Cycle 3 (in@7.5n -> out@10.5n, read 12.0n): SIMD=1, 0x2F + 0x11 + 0 -> Low=0, Up=3 (S=0x30, C8=0)
+*   Cycle 4 (in@10.5n -> out@13.5n, read 15.0n): SIMD=1, 0xF9 + 0x19 + 1 -> Low=3, Up=0 (C8=1, S=0x03)
+* ----------------------------------------------------------------------------
+Vsimd simd_mode 0 PWL(0 0  7.55n 0  7.65n 1.8  17n 1.8)
+
+* Operand A bits: 0x0F (0..3.5n) -> 0xFF (3.6..6.5n) -> 0x2F (6.6..9.5n) -> 0xF9 (9.6..17n)
+Va0 a0 0 PWL(0 1.8  3.5n 1.8  3.6n 1.8  6.5n 1.8  6.6n 1.8  9.5n 1.8  9.6n 1.8  17n 1.8)
+Va1 a1 0 PWL(0 1.8  3.5n 1.8  3.6n 1.8  6.5n 1.8  6.6n 1.8  9.5n 1.8  9.6n 0    17n 0)
+Va2 a2 0 PWL(0 1.8  3.5n 1.8  3.6n 1.8  6.5n 1.8  6.6n 1.8  9.5n 1.8  9.6n 0    17n 0)
+Va3 a3 0 PWL(0 1.8  3.5n 1.8  3.6n 1.8  6.5n 1.8  6.6n 1.8  9.5n 1.8  9.6n 1.8  17n 1.8)
+Va4 a4 0 PWL(0 0    3.5n 0    3.6n 1.8  6.5n 1.8  6.6n 0    9.5n 0    9.6n 1.8  17n 1.8)
+Va5 a5 0 PWL(0 0    3.5n 0    3.6n 1.8  6.5n 1.8  6.6n 1.8  9.5n 1.8  9.6n 1.8  17n 1.8)
+Va6 a6 0 PWL(0 0    3.5n 0    3.6n 1.8  6.5n 1.8  6.6n 0    9.5n 0    9.6n 1.8  17n 1.8)
+Va7 a7 0 PWL(0 0    3.5n 0    3.6n 1.8  6.5n 1.8  6.6n 0    9.5n 0    9.6n 1.8  17n 1.8)
+
+* Operand B bits: 0x01 (0..3.5n) -> 0x00 (3.6..6.5n) -> 0x11 (6.6..9.5n) -> 0x19 (9.6..17n)
+Vb0 b0 0 PWL(0 1.8  3.5n 1.8  3.6n 0    6.5n 0    6.6n 1.8  9.5n 1.8  9.6n 1.8  17n 1.8)
+Vb1 b1 0 DC 0
+Vb2 b2 0 DC 0
+Vb3 b3 0 PWL(0 0    3.5n 0    3.6n 0    6.5n 0    6.6n 0    9.5n 0    9.6n 1.8  17n 1.8)
+Vb4 b4 0 PWL(0 0    3.5n 0    3.6n 0    6.5n 0    6.6n 1.8  9.5n 1.8  9.6n 1.8  17n 1.8)
+Vb5 b5 0 DC 0
+Vb6 b6 0 DC 0
+Vb7 b7 0 DC 0
+
+Vcin0 cin0 0 PWL(0 0  3.5n 0  3.6n 1.8  6.5n 1.8  6.6n 0  9.5n 0  9.6n 1.8  17n 1.8)
+
+Xdut clk simd_mode a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 cin0 s0 s1 s2 s3 s4 s5 s6 s7 c8 vdd 0 CLA_8BIT_SIMD_REG
+
+* 20L/10L output inverter loads on every sum bit and carry-out
+Xload0 s0 ls0 vdd 0 INV_LOAD
+Xload1 s1 ls1 vdd 0 INV_LOAD
+Xload2 s2 ls2 vdd 0 INV_LOAD
+Xload3 s3 ls3 vdd 0 INV_LOAD
+Xload4 s4 ls4 vdd 0 INV_LOAD
+Xload5 s5 ls5 vdd 0 INV_LOAD
+Xload6 s6 ls6 vdd 0 INV_LOAD
+Xload7 s7 ls7 vdd 0 INV_LOAD
+Xload8 c8 lc8 vdd 0 INV_LOAD
+
+.control
+    tran 10p 17n
+    set curplottitle= "SreekarReddyArepally_2025102074_PartII_Q1_SIMD_8bit"
+
+    plot v(clk) v(simd_mode)+2.2 v(s3)+4.4 v(s4)+6.6 v(s5)+8.8 v(s7)+11.0 v(c8)+13.2
+
+    * Verify Cycle 1 @ 6.0ns (SIMD=0: 0x0F + 0x01 + 0 = 0x010 -> S4=1.8V, rest=0)
+    meas tran c1_s0 FIND v(s0) AT=6.0ns
+    meas tran c1_s4 FIND v(s4) AT=6.0ns
+    meas tran c1_s5 FIND v(s5) AT=6.0ns
+    meas tran c1_c8 FIND v(c8) AT=6.0ns
+
+    * Verify Cycle 2 @ 9.0ns (SIMD=0: 0xFF + 0x00 + 1 = 0x100 -> C8=1.8V, S=0)
+    meas tran c2_s0 FIND v(s0) AT=9.0ns
+    meas tran c2_s7 FIND v(s7) AT=9.0ns
+    meas tran c2_c8 FIND v(c8) AT=9.0ns
+
+    * Verify Cycle 3 @ 12.0ns (SIMD=1: 0x2F + 0x11 + 0 -> Low=0, Up=0x3 -> S5=1.8V, S4=1.8V, C8=0)
+    meas tran c3_s0 FIND v(s0) AT=12.0ns
+    meas tran c3_s4 FIND v(s4) AT=12.0ns
+    meas tran c3_s5 FIND v(s5) AT=12.0ns
+    meas tran c3_c8 FIND v(c8) AT=12.0ns
+
+    * Verify Cycle 4 @ 15.0ns (SIMD=1: 0xF9 + 0x19 + 1 -> Low=0x3, Up=0x0 + C8=1 -> S1=S0=C8=1.8V, S4..S7=0)
+    meas tran c4_s0 FIND v(s0) AT=15.0ns
+    meas tran c4_s1 FIND v(s1) AT=15.0ns
+    meas tran c4_s4 FIND v(s4) AT=15.0ns
+    meas tran c4_s7 FIND v(s7) AT=15.0ns
+    meas tran c4_c8 FIND v(c8) AT=15.0ns
+.endc
+.end

@@ -1,0 +1,46 @@
+.include TSMC_180nm.txt
+.include gates.sub
+
+.param SUPPLY = 1.8V
+
+Vdd vdd 0 DC 'SUPPLY'
+
+.subckt SUM_BLOCK p0 p1 p2 p3 c0 c1 c2 c3 s0 s1 s2 s3 vdd gnd
+    Xxor0 p0 c0 s0 vdd gnd XOR2
+    Xxor1 p1 c1 s1 vdd gnd XOR2
+    Xxor2 p2 c2 s2 vdd gnd XOR2
+    Xxor3 p3 c3 s3 vdd gnd XOR2
+.ends SUM_BLOCK
+
+Vp0 p0 0 DC 1.8
+Vp1 p1 0 DC 1.8
+Vp2 p2 0 DC 1.8
+Vp3 p3 0 DC 1.8
+
+Vc0 c0 0 PULSE(0 1.8 1ns 50ps 50ps 2ns 4ns)
+Vc1 c1 0 PULSE(0 1.8 2ns 50ps 50ps 2ns 4ns)
+Vc2 c2 0 PULSE(0 1.8 3ns 50ps 50ps 2ns 4ns)
+Vc3 c3 0 PULSE(0 1.8 4ns 50ps 50ps 2ns 4ns)
+
+Xsum p0 p1 p2 p3 c0 c1 c2 c3 s0 s1 s2 s3 vdd 0 SUM_BLOCK
+
+Xload0 s0 load_out0 vdd 0 INV_LOAD
+Xload1 s1 load_out1 vdd 0 INV_LOAD
+Xload2 s2 load_out2 vdd 0 INV_LOAD
+Xload3 s3 load_out3 vdd 0 INV_LOAD
+
+.control
+    tran 10p 8n
+
+    set curplottitle= "SreekarReddyArepally_2025102074_PartI_Q3_Sum_Block"
+
+    plot v(c0) v(s0)+2 v(c3)+4 v(s3)+6
+
+    meas tran tpd_s0_hl TRIG v(c0) VAL=0.9 RISE=1 TARG v(s0) VAL=0.9 FALL=1
+    meas tran tpd_s0_lh TRIG v(c0) VAL=0.9 FALL=1 TARG v(s0) VAL=0.9 RISE=1
+    meas tran tpd_s3_hl TRIG v(c3) VAL=0.9 RISE=1 TARG v(s3) VAL=0.9 FALL=1
+    meas tran tpd_s3_lh TRIG v(c3) VAL=0.9 FALL=1 TARG v(s3) VAL=0.9 RISE=1
+
+    print tpd_s0_hl tpd_s0_lh tpd_s3_hl tpd_s3_lh
+.endc
+.end

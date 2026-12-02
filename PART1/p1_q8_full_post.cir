@@ -1,0 +1,41 @@
+.include TSMC_180nm.txt
+.include p1_q8_full_4bit.spice
+
+.param VDD = 1.8V
+.param PERIOD = 2.0ns
+
+Vdd vdd 0 DC 'VDD'
+
+Vclk clk 0 PULSE(0 1.8 1ns 50ps 50ps 0.95ns 2ns)
+
+Va0 a0_in 0 PWL(0 1.8  2.5n 1.8  2.6n 1.8  4.5n 1.8  4.6n 0    8n 0)
+Va1 a1_in 0 PWL(0 0    2.5n 0    2.6n 1.8  4.5n 1.8  4.6n 1.8  8n 1.8)
+Va2 a2_in 0 PWL(0 1.8  2.5n 1.8  2.6n 1.8  4.5n 1.8  4.6n 0    8n 0)
+Va3 a3_in 0 PWL(0 0    2.5n 0    2.6n 1.8  4.5n 1.8  4.6n 1.8  8n 1.8)
+
+Vb0 b0_in 0 PWL(0 1.8  2.5n 1.8  2.6n 0    4.5n 0    4.6n 1.8  8n 1.8)
+Vb1 b1_in 0 PWL(0 1.8  2.5n 1.8  2.6n 0    4.5n 0    4.6n 0    8n 0)
+Vb2 b2_in 0 PWL(0 0    2.5n 0    2.6n 0    4.5n 0    4.6n 1.8  8n 1.8)
+Vb3 b3_in 0 PWL(0 0    2.5n 0    2.6n 0    4.5n 0    4.6n 0    8n 0)
+
+Vc0 c0_in 0 PWL(0 0    2.5n 0    2.6n 1.8  4.5n 1.8  4.6n 1.8  8n 1.8)
+
+* Extracted layout already includes the 20L/10L output inverter loads internally
+Xfull_post clk c0_in b0_in a0_in b1_in a1_in b2_in a2_in b3_in a3_in s0_out s1_out s2_out s3_out c4_out vdd 0 p1_q8_full_4bit
+
+.control
+    tran 10p 10n uic
+
+    set curplottitle= "SreekarReddyArepally_2025102074_PartI_Q8_Full_Post"
+
+    meas tran v_s0_c1 FIND v(s0_out) AT=4.0ns
+    meas tran v_s3_c1 FIND v(s3_out) AT=4.0ns
+    meas tran v_c4_c2 FIND v(c4_out) AT=6.0ns
+    meas tran v_s3_c2 FIND v(s3_out) AT=6.0ns
+
+    meas tran t_cq_out_s3 TRIG v(clk) VAL=0.9 RISE=2 TARG v(s3_out) VAL=0.9 RISE=1
+
+    print v_s0_c1 v_s3_c1 v_s3_c2 v_c4_c2 t_cq_out_s3
+    plot v(clk) (v(s0_out)+2.2) (v(s1_out)+4.4) (v(s2_out)+6.6) (v(s3_out)+8.8) (v(c4_out)+11.0)
+.endc
+.end

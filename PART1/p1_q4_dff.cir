@@ -1,0 +1,37 @@
+.include TSMC_180nm.txt
+.include gates.sub
+
+.param VDD = 1.8V
+.param PER = 4ns
+
+Vdd vdd 0 DC 'VDD'
+
+Vclk clk 0 PULSE(0 1.8 2n 50p 50p 1.95n 4n)
+
+Vd d 0 PWL(0 0  1.925n 0  1.975n 1.8  5.0n 1.8  5.05n 0  9.0n 0  9.05n 1.8  10.045n 1.8  10.095n 0  14n 0)
+
+Xdff d clk q vdd 0 DFF
+
+Cload q 0 10fF
+
+.control
+    tran 5p 14n
+
+    set curplottitle= "SreekarReddyArepally_2025102074_PartI_Q4_DFF_Tran"
+
+    meas tran t_cq_lh TRIG v(clk) VAL=0.9 RISE=1 TARG v(q) VAL=0.9 RISE=1
+
+    meas tran t_cq_hl TRIG v(clk) VAL=0.9 RISE=2 TARG v(q) VAL=0.9 FALL=1
+
+    let t_cq_avg = (t_cq_lh + t_cq_hl) / 2
+
+    meas tran t_setup TRIG v(d) VAL=0.9 RISE=1 TARG v(clk) VAL=0.9 RISE=1
+    meas tran v_q_setup FIND v(q) AT=3.5ns
+
+    meas tran t_hold TRIG v(clk) VAL=0.9 RISE=3 TARG v(d) VAL=0.9 FALL=2
+    meas tran v_q_hold FIND v(q) AT=11.5ns
+
+    plot v(clk) (v(d)+2.2) (v(q)+4.4)
+    print t_cq_lh t_cq_hl t_cq_avg t_setup v_q_setup t_hold v_q_hold
+.endc
+.end

@@ -1,0 +1,40 @@
+* ============================================================================
+* File: p2_q2_carrygate_pre.cir
+* Description: Part-II Q2 — Schematic (Pre-Layout) Carry-Gating Cell Verification
+*              (c_out = ~simd_mode & c4_in) under 10fF representative load.
+* Technology: TSMC 180nm CMOS (VDD = 1.8V, LAMBDA = 0.09u)
+* Student: SreekarReddyArepally_2025102074
+* ============================================================================
+
+.include TSMC_180nm.txt
+.include gates.sub
+
+.param SUPPLY = 1.8V
+
+Vdd vdd 0 DC 'SUPPLY'
+
+* Test all modes:
+*  0..3ns:  simd_mode=0, c4_in rises 0->1 @ 1ns -> c_out rises 0->1
+*  3..5ns:  simd_mode=0, c4_in falls 1->0 @ 3ns -> c_out falls 1->0
+*  5..9ns:  simd_mode=1, c4_in rises @ 6ns -> c_out remains forced to 0V
+Vc4   c4_in     0 PWL(0 0  0.975n 0  1.025n 1.8  2.975n 1.8  3.025n 0  5.975n 0  6.025n 1.8  9n 1.8)
+Vsimd simd_mode 0 PWL(0 0  4.975n 0  5.025n 1.8  9n 1.8)
+
+Xcg_sch c4_in simd_mode c_out vdd 0 CARRY_GATE
+
+* Representative CLA1 c0 input capacitance (~10fF)
+Cload c_out 0 10fF
+
+.control
+    tran 2p 9n
+    set curplottitle= "SreekarReddyArepally_2025102074_PartII_Q2_CarryGate"
+
+    plot v(c4_in) v(simd_mode)+2.2 v(c_out)+4.4
+
+    meas tran tpd_sch_lh  TRIG v(c4_in) VAL=0.9 RISE=1 TARG v(c_out) VAL=0.9 RISE=1
+    meas tran tpd_sch_hl  TRIG v(c4_in) VAL=0.9 FALL=1 TARG v(c_out) VAL=0.9 FALL=1
+    meas tran v_gated_sch FIND v(c_out) AT=7.5ns
+
+    print tpd_sch_lh tpd_sch_hl v_gated_sch
+.endc
+.end

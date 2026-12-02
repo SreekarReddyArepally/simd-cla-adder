@@ -1,0 +1,51 @@
+.include TSMC_180nm.txt
+.include gates.sub 
+
+.param VDD = 1.8V
+
+Vdd vdd 0 DC 'VDD'
+
+
+.subckt PG_BLOCK a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 g0 g1 g2 g3 vdd gnd
+    Xpg0 a0 b0 p0 g0 vdd gnd PG_CELL
+    Xpg1 a1 b1 p1 g1 vdd gnd PG_CELL
+    Xpg2 a2 b2 p2 g2 vdd gnd PG_CELL
+    Xpg3 a3 b3 p3 g3 vdd gnd PG_CELL
+.ends PG_BLOCK
+
+Va0 a0 0 PULSE(0 1.8 1ns 50ps 50ps 2ns 4ns)
+Vb0 b0 0 PULSE(0 1.8 2ns 50ps 50ps 2ns 4ns)
+
+Va1 a1 0 DC 0
+Vb1 b1 0 DC 1.8
+Va2 a2 0 DC 1.8
+Vb2 b2 0 DC 0
+Va3 a3 0 DC 1.8
+Vb3 b3 0 DC 1.8
+
+Xdut a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 g0 g1 g2 g3 vdd 0 PG_BLOCK
+
+Cp0 p0 0 5fF
+Cg0 g0 0 5fF
+Cp1 p1 0 5fF
+Cg1 g1 0 5fF
+Cp2 p2 0 5fF
+Cg2 g2 0 5fF
+Cp3 p3 0 5fF
+Cg3 g3 0 5fF
+
+.control
+    tran 10p 6n
+
+    set curplottitle= "SreekarReddyArepally_2025102074_PartI_Q3_PG_Block"
+
+    plot v(a0) v(b0)+2 v(p0)+4 v(g0)+6
+
+    meas tran tpd_p0_lh TRIG v(a0) VAL=0.9 RISE=1 TARG v(p0) VAL=0.9 RISE=1
+
+    meas tran tpd_g0_lh TRIG v(b0) VAL=0.9 RISE=1 TARG v(g0) VAL=0.9 RISE=1
+    meas tran tpd_p0_hl TRIG v(b0) VAL=0.9 RISE=1 TARG v(p0) VAL=0.9 FALL=1
+
+    print tpd_p0_lh tpd_g0_lh tpd_p0_hl
+.endc
+.end

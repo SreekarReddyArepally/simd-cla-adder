@@ -1,0 +1,159 @@
+* NGSPICE file created from p1_q5_pg_block.ext - technology: scmos
+
+.global Vdd Gnd 
+
+.subckt inverter_unit in out vdd gnd
+M1000 out in gnd Gnd CMOSN w=0.36u l=0.18u
++  ad=0.2592p pd=2.16u as=0.2592p ps=2.16u
+M1001 out in vdd vdd CMOSP w=0.72u l=0.18u
++  ad=0.5184p pd=2.88u as=0.5184p ps=2.88u
+C0 in out 0.04fF
+C1 vdd out 0.04fF
+C2 in vdd 0.11fF
+C3 gnd out 0.04fF
+C4 gnd in 0.03fF
+C5 gnd Gnd 0.10fF
+C6 out Gnd 0.05fF
+C7 in Gnd 0.12fF
+C8 vdd Gnd 0.68fF
+.ends
+
+.subckt nand2 a b out vdd gnd
+M1000 out b vdd vdd CMOSP w=0.72u l=0.18u
++  ad=1.0368p pd=5.76u as=0.7776p ps=3.6u
+M1001 vdd a out vdd CMOSP w=0.72u l=0.18u
++  ad=0p pd=0u as=0p ps=0u
+M1002 a_6_n19# a gnd Gnd CMOSN w=0.54u l=0.18u
++  ad=0.5832p pd=3.24u as=0.3888p ps=2.52u
+M1003 out b a_6_n19# Gnd CMOSN w=0.54u l=0.18u
++  ad=0.3888p pd=2.52u as=0p ps=0u
+C0 vdd a 0.10fF
+C1 a gnd 0.04fF
+C2 b a 0.13fF
+C3 vdd out 0.67fF
+C4 b vdd 0.11fF
+C5 gnd out 0.05fF
+C6 b gnd 0.24fF
+C7 b a_6_n19# 0.01fF
+C8 b out 0.06fF
+C9 gnd Gnd 0.17fF
+C10 out Gnd 0.04fF
+C11 b Gnd 0.38fF
+C12 a Gnd 0.13fF
+C13 vdd Gnd 1.47fF
+.ends
+
+.subckt xor2 a b out vdd gnd a_35_n20#
+M1000 a_8_n20# a vdd vdd CMOSP w=1.08u l=0.18u
++  ad=0.7776p pd=3.6u as=1.7496p ps=7.56u
+M1001 a_35_n20# b gnd Gnd CMOSN w=0.54u l=0.18u
++  ad=1.0368p pd=5.76u as=0.8748p ps=5.4u
+M1002 a_35_n20# a out Gnd CMOSN w=0.72u l=0.18u
++  ad=0p pd=0u as=1.0368p ps=4.32u
+M1003 a_35_n20# b vdd vdd CMOSP w=1.08u l=0.18u
++  ad=2.0736p pd=8.28u as=0p ps=0u
+M1004 out a_8_n20# b Gnd CMOSN w=0.72u l=0.18u
++  ad=0p pd=0u as=0.648p ps=3.24u
+M1005 a_8_n20# a gnd Gnd CMOSN w=0.54u l=0.18u
++  ad=0.3888p pd=2.52u as=0p ps=0u
+M1006 a_35_n20# a_8_n20# out vdd CMOSP w=1.44u l=0.18u
++  ad=0p pd=0u as=2.0736p ps=5.76u
+M1007 out a b vdd CMOSP w=1.44u l=0.18u
++  ad=0p pd=0u as=1.296p ps=4.68u
+C0 a_35_n20# vdd 1.13fF
+C1 vdd out 0.30fF
+C2 a_8_n20# vdd 0.48fF
+C3 a_35_n20# out 0.11fF
+C4 a_35_n20# a_8_n20# 0.26fF
+C5 a_8_n20# out 0.46fF
+C6 vdd b 0.20fF
+C7 a vdd 1.87fF
+C8 a_35_n20# b 0.40fF
+C9 a a_35_n20# 0.44fF
+C10 a_8_n20# b 0.20fF
+C11 a out 0.37fF
+C12 a a_8_n20# 0.46fF
+C13 a_35_n20# gnd 0.07fF
+C14 out gnd 0.04fF
+C15 a_8_n20# gnd 0.18fF
+C16 a b 0.20fF
+C17 gnd b 1.01fF
+C18 a gnd 0.32fF
+C19 gnd Gnd 0.13fF
+C20 out Gnd 0.03fF
+C21 b Gnd 0.28fF
+C22 a Gnd 0.23fF
+C23 vdd Gnd 1.10fF
+C24 a_35_n20# Gnd 0.36fF
+C25 a_8_n20# Gnd 0.04fF
+.ends
+
+.subckt pg_cell a b p g vdd gnd
+Xinv_inst inv_inst/in g vdd gnd inverter_unit
+Xnand_inst a b inv_inst/in vdd gnd nand2
+Xxor_inst a b p vdd gnd xor_inst/a_35_n20# xor2
+C0 g p 0.20fF
+C1 p vdd 0.13fF
+C2 inv_inst/in p 0.24fF
+C3 inv_inst/in vdd 0.01fF
+C4 xor_inst/a_35_n20# a 0.11fF
+C5 gnd b 0.35fF
+C6 b a 0.23fF
+C7 p a 0.16fF
+C8 vdd a 0.22fF
+C9 gnd Gnd 0.27fF
+C10 p Gnd 0.79fF
+C11 b Gnd 2.03fF
+C12 vdd Gnd 1.00fF
+C13 a Gnd 1.76fF
+C14 g Gnd 0.07fF
+C15 inv_inst/in Gnd -0.01fF
+.ends
+
+.subckt p1_q5_pg_block a0 b0 p0 g0 a1 b1 p1 g1 a2 b2 p2 g2 a3 b3 p3 g3 vdd gnd
+Xpg0 a0 b0 p0 g0 vdd gnd pg_cell
+Xpg1 a1 b1 p1 g1 vdd gnd pg_cell
+Xpg2 a2 b2 p2 g2 vdd gnd pg_cell
+Xpg3 a3 b3 p3 g3 vdd gnd pg_cell
+C0 b2 vdd 0.07fF
+C1 b1 a1 0.08fF
+C2 a2 vdd 0.07fF
+C3 b2 a1 0.39fF
+C4 g3 p3 0.07fF
+C5 a3 vdd 0.07fF
+C6 p1 gnd 0.07fF
+C7 gnd p0 0.07fF
+C8 b0 a0 0.08fF
+C9 b1 a0 0.39fF
+C10 a1 vdd 0.07fF
+C11 g2 gnd 0.07fF
+C12 g2 p2 0.05fF
+C13 g0 p0 0.07fF
+C14 gnd p2 0.06fF
+C15 a2 b3 0.39fF
+C16 g0 gnd 0.07fF
+C17 p1 g1 0.07fF
+C18 vdd b3 0.07fF
+C19 a3 b3 0.08fF
+C20 gnd g1 0.07fF
+C21 b2 a2 0.08fF
+C22 b1 vdd 0.07fF
+C23 p3 Gnd 0.06fF
+C24 b3 Gnd 0.06fF
+C25 a3 Gnd 0.06fF
+C26 p2 Gnd 0.06fF
+C27 b2 Gnd 0.06fF
+C28 a2 Gnd -0.07fF
+C29 g2 Gnd 0.06fF
+C30 p1 Gnd 0.06fF
+C31 b1 Gnd 0.06fF
+C32 a1 Gnd 0.06fF
+C33 g1 Gnd 0.06fF
+C34 gnd Gnd 3.09fF
+C35 p0 Gnd 0.06fF
+C36 b0 Gnd 0.06fF
+C37 vdd Gnd 0.44fF
+C38 a0 Gnd 0.06fF
+C39 g0 Gnd 0.06fF
+.ends
+
