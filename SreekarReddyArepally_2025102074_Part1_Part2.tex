@@ -10,7 +10,6 @@
 \usepackage{amssymb}
 \usepackage{float}
 \usepackage{subcaption}
-\usepackage{listings}
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{fancyhdr}
@@ -19,48 +18,28 @@
     colorlinks=true,
     linkcolor=blue!60!black,
     urlcolor=blue!60!black,
-    pdftitle={VLSI Design Course Project - Part I and Part II},
+    pdftitle={VLSI Design Course Project - Parts I, II, and III},
     pdfauthor={Sreekar Reddy Arepally (2025102074)}
 }
 
 \pagestyle{fancy}
 \fancyhf{}
+\setlength{\headheight}{14pt}
 \lhead{VLSI Design : Course Project (Monsoon 2026)}
 \rhead{Sreekar Reddy Arepally (2025102074)}
 \cfoot{\thepage}
 
-\definecolor{codebg}{rgb}{0.96,0.97,0.98}
-\definecolor{codekw}{rgb}{0.10,0.28,0.62}
-\definecolor{codecmt}{rgb}{0.22,0.50,0.26}
-
-\lstdefinelanguage{SPICE}{
-    morekeywords={.include,.param,.subckt,.ends,.control,.endc,.end,tran,meas,let,print,plot,set,alter,DC,PULSE,PWL,TRIG,TARG,VAL,RISE,FALL,FIND,AT,AVG,MAX,FROM,TO},
-    sensitive=false,
-    morecomment=[l]*,
-}
-
-\lstset{
-    language=SPICE,
-    backgroundcolor=\color{codebg},
-    basicstyle=\ttfamily\scriptsize,
-    keywordstyle=\color{codekw}\bfseries,
-    commentstyle=\color{codecmt}\itshape,
-    breaklines=true,
-    frame=single,
-    rulecolor=\color{gray!40},
-    columns=flexible,
-    keepspaces=true
-}
-
 \title{
     \textbf{VLSI Design : Course Project}\\[0.4em]
-    \large Part-I: 4-bit Carry Look Ahead Adder \& Part-II: SIMD-Reconfigurable 8-bit Adder
+    \large Part-I: 4-bit Carry Look Ahead Adder, Part-II: SIMD-Reconfigurable 8-bit Adder,\\
+    \& Part-III: Verilog HDL and Spartan-7 FPGA Implementation
 }
 \author{
     \textbf{Sreekar Reddy Arepally}\\
     Roll No.: \texttt{2025102074}\\
-    IIIT Hyderabad — Monsoon 2026\\
-    Instructor: Prof. Abhishek Srivastava (CVEST)
+    IIIT Hyderabad, Monsoon 2026\\
+    Instructor: Prof. Abhishek Srivastava (CVEST)\\[0.4em]
+    \small GitHub Repository: \url{https://github.com/SreekarReddyArepally/simd-cla-adder}
 }
 \date{December 2026}
 
@@ -78,7 +57,9 @@ All circuit simulations and physical layouts in Part-I and Part-II adhere to the
     \item \textbf{SPICE Technology Model:} 180\,nm CMOS BSIM 3.2 (\texttt{TSMC\_180nm.txt}, \texttt{CMOSN}/\texttt{CMOSP}), $V_{DD} = 1.8\,\text{V}$, $T = 27^\circ\text{C}$.
     \item \textbf{Magic Technology File:} \texttt{SCN6M\_DEEP.09.tech27} with $\lambda = 0.09\,\mu\text{m}$ and equal minimum channel lengths $L_n = L_p = 2\lambda = 0.18\,\mu\text{m}$.
     \item \textbf{Output Load Specification:} Every sum and carry-out bit drives a dedicated inverter load of size $W_p / W_n = 20\lambda / 10\lambda = 1.80\,\mu\text{m} / 0.90\,\mu\text{m}$, $L = 2\lambda$ (\texttt{INV\_LOAD}).
-    \item \textbf{Plot Annotations:} All NGSpice simulation plots include \texttt{set curplottitle=} formatted with student name, roll number, part, and question label.
+    \item \textbf{Plot Annotations:} All NGSpice and Verilog simulation plots include \texttt{set curplottitle=} formatted with student name, roll number, part, and question label.
+    \item \textbf{FPGA Target \& Toolchain:} RealDigital Boolean Board (AMD/Xilinx Spartan-7 \texttt{xc7s50csga324-1}, $100\,\text{MHz}$ system clock on pin \texttt{F14}), synthesized, simulated (\texttt{xsim}), and implemented using Vivado v2019.2.
+    \item \textbf{Source Repository:} All SPICE netlists, subcircuits, layouts, Verilog sources, and constraints are hosted at \url{https://github.com/SreekarReddyArepally/simd-cla-adder}.
 \end{itemize}
 
 % ============================================================================
@@ -140,17 +121,17 @@ Each combinational building block (\texttt{PG\_BLOCK}, \texttt{CLA\_GEN\_PARALLE
 \centering
 \begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{PLOTS/SPICE/p1_q3_pg.png}
-    \caption{P/G Block (\texttt{p1\_q3\_pg\_block.cir})}
+    \caption{P/G Block}
 \end{subfigure}
 \hfill
 \begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{PLOTS/SPICE/p1_q3_carry.png}
-    \caption{CLA Generator (\texttt{p1\_q3\_cla\_gen.cir})}
+    \caption{CLA Generator}
 \end{subfigure}
 \hfill
 \begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{PLOTS/SPICE/p1_q3_sum.png}
-    \caption{Sum Block (\texttt{p1\_q3\_sum\_block.cir})}
+    \caption{Sum Block}
 \end{subfigure}
 \caption{Part-I Q3 Schematic Waveforms and Timing Measurements}
 \label{fig:p1_q3_blocks}
@@ -164,7 +145,7 @@ Observed schematic block delays:
 \end{itemize}
 
 \subsection{Q4. D Flip-Flop Timing Characterization}
-The transmission-gate D Flip-Flop was characterized in \texttt{p1\_q4\_dff.cir} for rising and falling Clock-to-Q propagation delays as well as setup and hold margins (verifying clean $Q = 1.80\,\text{V}$ capture).
+The transmission-gate D Flip-Flop was characterized for rising and falling Clock-to-Q propagation delays as well as setup and hold margins (verifying clean $Q = 1.80\,\text{V}$ capture).
 
 \begin{figure}[H]
 \centering
@@ -253,11 +234,11 @@ D Flip-Flop & $t_{\text{setup}}$ / $t_{\text{hold}}$ & $75.00$ / $45.00$ & $75.0
 \end{table}
 
 \subsection{Q6. Full Integrated 4-bit Registered Adder (Schematic)}
-All blocks were integrated into \texttt{CLA\_4BIT\_REGISTERED} (\texttt{p1\_q6\_full\_cla\_add.cir}) at $T_{\text{clk}} = 2.0\,\text{ns}$ ($500\,\text{MHz}$), driving five $20\lambda/10\lambda$ output load inverters.
+All blocks were integrated into the registered 4-bit CLA macro at $T_{\text{clk}} = 2.0\,\text{ns}$ ($500\,\text{MHz}$), driving five $20\lambda/10\lambda$ output load inverters.
 \begin{itemize}
     \item \textbf{Cycle 1 ($A=0101_2, B=0011_2, C_0=0$):} Expected $S = 1000_2, C_4 = 0$. Measured at $t = 4.0\,\text{ns}$: $S_0 = 5.27\,\mu\text{V}$ (`0`), $S_3 = 1.800\,\text{V}$ (`1`).
     \item \textbf{Cycle 2 ($A=1111_2, B=0000_2, C_0=1$):} Expected $S = 0000_2, C_4 = 1$. Measured at $t = 6.0\,\text{ns}$: $C_4 = 1.800\,\text{V}$ (`1`), $S_3 = 0\,\text{V}$ (`0`).
-    \item \textbf{Schematic Timing Summary:} Output register $t_{cq,S3} = 219.09\,\text{ps}$; worst-case core combinational critical path $t_{pd,\max,\text{sch}} = 390.87\,\text{ps}$ (from \texttt{p1\_q8\_cla\_core.cir}), giving $f_{\max,\text{sch}} = \frac{1}{390.87\,\text{ps} + 75\,\text{ps} + 45\,\text{ps}} = 1.957\,\text{GHz}$.
+    \item \textbf{Schematic Timing Summary:} Output register $t_{cq,S3} = 219.09\,\text{ps}$; worst-case core combinational critical path $t_{pd,\max,\text{sch}} = 390.87\,\text{ps}$, giving $f_{\max,\text{sch}} = \frac{1}{390.87\,\text{ps} + 75\,\text{ps} + 45\,\text{ps}} = 1.957\,\text{GHz}$.
 \end{itemize}
 
 \begin{figure}[H]
@@ -268,7 +249,7 @@ All blocks were integrated into \texttt{CLA\_4BIT\_REGISTERED} (\texttt{p1\_q6\_
 \end{figure}
 
 \subsection{Q7. Complete Circuit Floorplan and Regular Structure Pitches}
-The complete 4-bit layout (\texttt{p1\_q8\_full\_4bit.mag}) follows a regular left-to-right pipelined datapath bounded by top Metal-1 $V_{DD}$ and bottom Metal-1 $Gnd$ power rails, with Metal-2 vertical routing channels and a Metal-3 global clock distribution spine:
+The complete 4-bit layout follows a regular left-to-right pipelined datapath bounded by top Metal-1 $V_{DD}$ and bottom Metal-1 $Gnd$ power rails, with Metal-2 vertical routing channels and a Metal-3 global clock distribution spine:
 \begin{itemize}
     \item \textbf{Vertical Bit-Slice Pitch ($Y$-axis):} Input register rows (\texttt{reg\_in\_c0, b0..b3} and staggered \texttt{reg\_in\_a0..a3}), P/G cells (\texttt{pg0..pg3}), output DFFs (\texttt{reg\_out\_s0..s3, c4}), and load inverters (\texttt{load\_s0..s3, c4}) all maintain an exact regular vertical pitch of \textbf{$88\lambda = 7.92\,\mu\text{m}$} (staggered input \texttt{a[3:0]} column offset by half-pitch $44\lambda = 3.96\,\mu\text{m}$).
     \item \textbf{Sum XOR Mirrored Pitch:} Sum cells \texttt{xor0..xor3} are vertically stacked with alternating $Y$-flipping to share $V_{DD}/Gnd$ rails at $y = 0, 63, 142, 205\,\lambda$ ($\approx 68\lambda = 6.12\,\mu\text{m}$ average pitch).
@@ -296,23 +277,23 @@ The complete 4-bit layout (\texttt{p1\_q8\_full\_4bit.mag}) follows a regular le
     \includegraphics[width=\textwidth]{PLOTS/MAGIC/p1_q8_full_4bit.png}
     \caption{Full 4-bit Registered Complete Layout}
 \end{subfigure}
-\caption{Part-I Q7–Q8 Complete Magic Floorplans and Layouts (DRC = 0)}
+\caption{Part-I Q7 and Q8 Complete Magic Floorplans and Layouts (DRC = 0)}
 \label{fig:p1_floorplan}
 \end{figure}
 
 \subsection{Q8. Full Circuit Post-Layout Verification \& Comparison}
-The complete extracted netlist \texttt{p1\_q8\_full\_4bit.spice} (passing Magic DRC with 0 errors) was simulated with identical clocked test vectors in \texttt{p1\_q8\_full\_post.cir} alongside schematic critical-path baseline \texttt{p1\_q8\_cla\_core.cir}.
+The complete extracted post-layout netlist (passing Magic DRC with 0 errors) was simulated with identical clocked test vectors alongside the schematic critical-path baseline.
 
 \begin{figure}[H]
 \centering
 \begin{subfigure}[b]{0.48\textwidth}
     \includegraphics[width=\textwidth]{PLOTS/SPICE/p1_q8_full_post.png}
-    \caption{Full Registered 4-bit Post-Layout (\texttt{p1\_q8\_full\_post.cir})}
+    \caption{Full Registered 4-bit Post-Layout}
 \end{subfigure}
 \hfill
 \begin{subfigure}[b]{0.48\textwidth}
     \includegraphics[width=\textwidth]{PLOTS/SPICE/p1_q8_crit_scem.png}
-    \caption{4-bit Core Critical Path Schematic (\texttt{p1\_q8\_cla\_core.cir})}
+    \caption{4-bit Core Critical Path Schematic}
 \end{subfigure}
 \caption{Part-I Q8 Full Post-Layout Verification and Schematic Critical Path Reference}
 \label{fig:p1_q8_spice}
@@ -342,7 +323,7 @@ The worst-case propagation vector sets $A = 1111_2$, $B = 0000_2$ ($P = 1111_2, 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.65\textwidth]{PLOTS/SPICE/p1_q9_q10_q11_post.png}
-\caption{Part-I Q9–Q11 Post-Layout Critical Path Waveforms and Power/PDP at $f_{\max}$}
+\caption{Part-I Q9 to Q11 Post-Layout Critical Path Waveforms and Power/PDP at $f_{\max}$}
 \label{fig:p1_q9_post}
 \end{figure}
 
@@ -385,7 +366,7 @@ Two instances of the Part-I 4-bit CLA core (\texttt{CLA0} for bits $[3:0]$ and \
     \item \textbf{Dual 4-bit Mode (\texttt{SIMD\_MODE} = 1):} $C_{\text{in},1}$ is clamped to $0\,\text{V}$, isolating \texttt{CLA0} and \texttt{CLA1} to compute two independent 4-bit INT4 additions in parallel.
 \end{itemize}
 
-In the full 8-bit physical layout (\texttt{p2\_q1\_cla\_8bit\_simd.mag}, DRC = 0), \texttt{u\_cla0} sits at $y=0$ and \texttt{u\_cla1} is stacked at $y=640\lambda$ ($57.6\,\mu\text{m}$ vertical macro pitch), leaving a $190\lambda$ routing channel housing the mirrored carry-gating cell \texttt{u\_cg} at $(480\lambda, 496\lambda)$. Input registers align in two staggered columns ($x=-834\lambda$ and $-508\lambda$ at $116\lambda$ vertical pitch), and output registers + $20\lambda/10\lambda$ loads sit at $128\lambda$ vertical pitch.
+In the full 8-bit physical layout (DRC = 0), \texttt{u\_cla0} sits at $y=0$ and \texttt{u\_cla1} is stacked at $y=640\lambda$ ($57.6\,\mu\text{m}$ vertical macro pitch), leaving a $190\lambda$ routing channel housing the mirrored carry-gating cell \texttt{u\_cg} at $(480\lambda, 496\lambda)$. Input registers align in two staggered columns ($x=-834\lambda$ and $-508\lambda$ at $116\lambda$ vertical pitch), and output registers + $20\lambda/10\lambda$ loads sit at $128\lambda$ vertical pitch.
 
 \begin{figure}[H]
 \centering
@@ -402,7 +383,7 @@ In the full 8-bit physical layout (\texttt{p2\_q1\_cla\_8bit\_simd.mag}, DRC = 0
 \label{fig:p2_q1_magic}
 \end{figure}
 
-Functional verification in \texttt{p2\_q1\_8bit.cir} exercises four clocked vectors across both modes:
+Functional verification exercises four clocked vectors across both modes:
 \begin{enumerate}
     \item \textbf{Cycle 1 (\texttt{SIMD=0}):} $\text{0x0F} + \text{0x01} + 0 = \text{0x010}$ ($S_4 = 1.80\,\text{V}$, inter-block carry propagates).
     \item \textbf{Cycle 2 (\texttt{SIMD=0}):} $\text{0xFF} + \text{0x00} + 1 = \text{0x100}$ ($C_8 = 1.80\,\text{V}$, full 8-bit carry chain).
@@ -433,12 +414,12 @@ using a static CMOS inverter ($\overline{\text{SIMD\_MODE}}$, $W_p/W_n = 8\lambd
 \hfill
 \begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{PLOTS/SPICE/p2_q2_carrygate.png}
-    \caption{Schematic (\texttt{p2\_q2\_carrygate.cir})}
+    \caption{Schematic}
 \end{subfigure}
 \hfill
 \begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{PLOTS/SPICE/p2_q2_carrygate_post.png}
-    \caption{Post-Layout (\texttt{p2\_q2\_carrygate\_post.cir})}
+    \caption{Post-Layout}
 \end{subfigure}
 \caption{Part-II Q2 Carry-Gating Cell Layout and Schematic vs. Post-Layout Waveforms}
 \label{fig:p2_q2}
@@ -460,11 +441,11 @@ Gated Leakage (\texttt{simd\_mode}=1) & $147.3\,\text{nV}$ & $10.09\,\text{nV}$ 
 \end{table}
 
 \subsection{Q3. Post-Layout Worst-Case Delay Comparison (\texttt{SIMD\_MODE = 0} vs. \texttt{1})}
-Simulated on extracted post-layout blocks (\texttt{p2\_q3\_delay\_post.cir}) driving $20\lambda/10\lambda$ inverter loads:
+Simulated on extracted post-layout blocks driving $20\lambda/10\lambda$ inverter loads:
 \begin{itemize}
     \item \textbf{\texttt{SIMD\_MODE = 0} (8-bit Critical Path, $A=\text{0xFF}, B=\text{0x00}, C_{\text{in},0}$ toggling):} Worst-case $t_{pd,\max,\text{mode0}} = \mathbf{1712.11\,\text{ps}}$ ($C_8\text{ HL}$; $S_7\text{ LH} = 1703.82\,\text{ps}$).
     \item \textbf{\texttt{SIMD\_MODE = 1} (Dual 4-bit Parallel Mode):} Lower 4-bit worst case ($S_3$) is $677.22\,\text{ps}$; upper 4-bit independent worst case ($A_{7:4}=1110_2, B_{7:4}=0001_2$ with $A_4$ toggling) gives $t_{pd,\max,\text{mode1}} = \mathbf{1160.59\,\text{ps}}$ ($C_8\text{ HL}$; $S_7\text{ LH} = 1099.32\,\text{ps}$). The gated inter-block line \texttt{m1\_c01} exhibits only a $0.208\,\text{V}$ coupling glitch (far below logic threshold).
-    \item \textbf{Comparison:} Switching to Dual 4-bit mode cuts critical path delay by **$551.52\,\text{ps}$ ($32.2\%$ reduction, $1.475\times$ speedup)** by breaking the inter-block carry dependency.
+    \item \textbf{Comparison:} Switching to Dual 4-bit mode cuts critical path delay by \textbf{$551.52\,\text{ps}$ ($32.2\%$ reduction, $1.475\times$ speedup)} by breaking the inter-block carry dependency.
 \end{itemize}
 
 \begin{figure}[H]
@@ -477,7 +458,7 @@ Simulated on extracted post-layout blocks (\texttt{p2\_q3\_delay\_post.cir}) dri
 \subsection{Q4. Architectural Overhead vs. Baseline Direct 8-bit CLA (Post-Layout)}
 
 \subsubsection*{(a) Delay Penalty ($\Delta t_{pd}$)}
-Simulated in \texttt{p2\_q4a\_delay\_penalty\_post.cir} under the worst-case carry propagation vector ($A = \text{0xFF}, B = \text{0x00}$, $C_{\text{in},0}$ toggling $0 \rightarrow 1 \rightarrow 0$), comparing direct \texttt{CLA0}$\rightarrow$\texttt{CLA1} connection against the SIMD adder in \texttt{SIMD\_MODE = 0}:
+Simulated under the worst-case carry propagation vector ($A = \text{0xFF}, B = \text{0x00}$, $C_{\text{in},0}$ toggling $0 \rightarrow 1 \rightarrow 0$), comparing direct \texttt{CLA0}$\rightarrow$\texttt{CLA1} connection against the SIMD adder in \texttt{SIMD\_MODE = 0}:
 
 \begin{figure}[H]
 \centering
@@ -502,7 +483,7 @@ $C_{\text{in},0} \rightarrow C_8$ ($t_{pHL}$, global worst) & $1643.66$ & $1710.
 \end{table}
 
 \subsubsection*{(b) Power Penalty ($\Delta P_{\text{avg}}$) and (c) Energy-Delay Product ($\text{EDP}$)}
-In \texttt{p2\_q4bc\_power\_edp\_post.cir}, Stage~1 dynamically measures the post-layout critical delays ($t_{pd,\text{base}} = 1643.55\,\text{ps}$, $t_{pd,\text{simd0}} = 1712.09\,\text{ps}$, $t_{pd,\text{simd1}} = 1191.70\,\text{ps}$) and computes the maximum operating clock period $T_{\text{clk}} = t_{pd,\text{simd0}} + 75\,\text{ps} + 45\,\text{ps} = 1832.09\,\text{ps}$ ($f_{\max} = 545.82\,\text{MHz}$). Stage~2 then runs all three registered 8-bit adders across 10 full clock cycles ($3.664\,\text{ns}$ to $21.986\,\text{ns}$) under identical input switching activity.
+Stage~1 dynamically measures the post-layout critical delays ($t_{pd,\text{base}} = 1643.55\,\text{ps}$, $t_{pd,\text{simd0}} = 1712.09\,\text{ps}$, $t_{pd,\text{simd1}} = 1191.70\,\text{ps}$) and computes the maximum operating clock period $T_{\text{clk}} = t_{pd,\text{simd0}} + 75\,\text{ps} + 45\,\text{ps} = 1832.09\,\text{ps}$ ($f_{\max} = 545.82\,\text{MHz}$). Stage~2 then runs all three registered 8-bit adders across 10 full clock cycles ($3.664\,\text{ns}$ to $21.986\,\text{ns}$) under identical input switching activity.
 
 \begin{figure}[H]
 \centering
@@ -515,14 +496,15 @@ In \texttt{p2\_q4bc\_power\_edp\_post.cir}, Stage~1 dynamically measures the pos
     \includegraphics[width=\textwidth]{PLOTS/SPICE/p2_q4bc_msbsum_post.png}
     \caption{MSB Sum $S_7$ Functional Check at $f_{\max} = 545.82\,\text{MHz}$}
 \end{subfigure}
-\caption{Part-II Q4(b)–(c) Post-Layout Supply Currents, Registered $S_7$ Waveforms, and EDP Results}
+\caption{Part-II Q4(b) and (c) Post-Layout Supply Currents, Registered $S_7$ Waveforms, and EDP Results}
 \label{fig:p2_q4bc_spice}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Part-II Q4(b)–(c) Post-Layout Power and EDP Comparison at $f_{\max} = 545.82\,\text{MHz}$}
+\caption{Part-II Q4(b) and (c) Post-Layout Power and EDP Comparison at $f_{\max} = 545.82\,\text{MHz}$}
 \label{tab:p2_q4bc}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 \textbf{Architecture / Mode} & $t_{pd,\max}$ \textbf{(ps)} & $P_{\text{avg}}$ \textbf{(mW)} & $\text{EDP} = P_{\text{avg}} \cdot t_{pd}^2$ \textbf{($\text{J}\cdot\text{s}$)} & \textbf{Overhead vs. Base} \\
@@ -531,166 +513,236 @@ Baseline Direct 8-bit CLA & $1643.55$ & $3.544$ & $9.574 \times 10^{-21}$ & Refe
 SIMD 8-bit (\texttt{SIMD\_MODE = 0}) & $1712.09$ & $3.557$ & $1.043 \times 10^{-20}$ & \textbf{$+0.371\%$} $P_{\text{avg}}$, \textbf{$+8.92\%$} EDP \\
 SIMD Dual 4-bit (\texttt{SIMD\_MODE = 1}) & $1191.70$ & $3.461$ & $4.914 \times 10^{-21}$ & $-2.36\%$ $P_{\text{avg}}$, $-48.7\%$ EDP \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \paragraph{Architectural Trade-off Summary:}
-Inserting the CMOS carry-gating cell on the inter-block carry line introduces an additional inverter + NAND2 + inverter gate stage plus inter-block routing capacitance, increasing 8-bit worst-case $C_{\text{in},0}\rightarrow S_7$ delay by $+3.70\%$ ($+60.59\,\text{ps}$) and overall $t_{pd,\max}$ by $+4.07\%$–$4.17\%$. Average dynamic power in 8-bit mode increases by just $+0.371\%$ because the register banks dominate total switched capacitance, resulting in an overall $\text{EDP}$ penalty of $+8.92\%$ (dominated by the $t_{pd}^2$ delay term). Conversely, when operating in Dual 4-bit INT4 mode (\texttt{SIMD\_MODE = 1}), suppressing carry propagation across blocks eliminates inter-block carry activity, reducing power by $2.36\%$ and cutting EDP by $48.7\%$ relative to the fixed baseline adder.
+Inserting the CMOS carry-gating cell on the inter-block carry line introduces an additional inverter + NAND2 + inverter gate stage plus inter-block routing capacitance, increasing 8-bit worst-case $C_{\text{in},0}\rightarrow S_7$ delay by $+3.70\%$ ($+60.59\,\text{ps}$) and overall $t_{pd,\max}$ by $+4.07\%$ to $4.17\%$. Average dynamic power in 8-bit mode increases by just $+0.371\%$ because the register banks dominate total switched capacitance, resulting in an overall $\text{EDP}$ penalty of $+8.92\%$ (dominated by the $t_{pd}^2$ delay term). Conversely, when operating in Dual 4-bit INT4 mode (\texttt{SIMD\_MODE = 1}), suppressing carry propagation across blocks eliminates inter-block carry activity, reducing power by $2.36\%$ and cutting EDP by $48.7\%$ relative to the fixed baseline adder.
 
 \newpage
 
 % ============================================================================
-\appendix
-\section{Key SPICE Netlists (Part-I \& Part-II)}
+\section{Part-III: Verilog HDL \& FPGA Implementation}
 % ============================================================================
 
-\subsection{Part-I Full Registered 4-bit CLA \& Post-Layout Testbench (\texttt{p1\_q8\_full\_post.cir})}
-\begin{lstlisting}
-.include TSMC_180nm.txt
-.include p1_q8_full_4bit.spice
+\subsection{Q1. Verilog HDL Behavioral Design, Test Vectors \& Functional Simulation}
+To verify the logical behavior independently of transistor-level parasitics and target FPGA synthesis, both the Part-I 4-bit CLA and Part-II 8-bit SIMD-Reconfigurable Adder were modeled in synthesizable Verilog-2001 alongside structural gate-level equivalents for hardware deployment.
 
-.param VDD = 1.8V
-.param PERIOD = 2.0ns
+\begin{itemize}
+    \item \textbf{4-bit CLA RTL (\texttt{cla\_4bit} and \texttt{cla\_4bit\_reg}):} Computes bit-level propagate $P_i = A_i \oplus B_i$ and generate $G_i = A_i \cdot B_i$, evaluates all four lookahead carries $C_1$ through $C_4$ concurrently in $O(1)$ logic depth without ripple dependency, and computes $S_i = P_i \oplus C_i$. The registered wrapper matches Part-I Fig.~1(i) with positive-edge input flip-flops ($A[3:0], B[3:0], C_{\text{in}}$) and output flip-flops ($S[3:0], C_{\text{out}}$), giving deterministic 2-clock input-to-output pipeline latency.
+    \item \textbf{8-bit SIMD CLA RTL (\texttt{simd\_8bit} and \texttt{simd\_8bit\_reg}):} Instantiates two 4-bit CLA cores (\texttt{CLA0} for bits $[3:0]$ and \texttt{CLA1} for bits $[7:4]$) separated by the carry-gating logic \texttt{cin\_upper = simd\_mode ? 1'b0 : cout\_low}. Setting \texttt{simd\_mode = 0} forms a unified 8-bit CLA adder; setting \texttt{simd\_mode = 1} clamps the inter-nibble carry to zero so lower overflow (\texttt{cout\_low}) is isolated from \texttt{CLA1} while still exposed for INT4 verification.
+\end{itemize}
 
-Vdd vdd 0 DC 'VDD'
-Vclk clk 0 PULSE(0 1.8 1ns 50ps 50ps 0.95ns 2ns)
+\subsubsection*{Testbench Strategy and Vector Coverage (Vivado \texttt{xsim})}
+Self-checking Verilog testbenches were executed in Vivado Simulator (\texttt{xsim v2019.2}), comparing every output against an arithmetic behavioral reference model:
 
-Va0 a0_in 0 PWL(0 1.8  2.5n 1.8  2.6n 1.8  4.5n 1.8  4.6n 0    8n 0)
-Va1 a1_in 0 PWL(0 0    2.5n 0    2.6n 1.8  4.5n 1.8  4.6n 1.8  8n 1.8)
-Va2 a2_in 0 PWL(0 1.8  2.5n 1.8  2.6n 1.8  4.5n 1.8  4.6n 0    8n 0)
-Va3 a3_in 0 PWL(0 0    2.5n 0    2.6n 1.8  4.5n 1.8  4.6n 1.8  8n 1.8)
+\begin{table}[H]
+\centering
+\caption{Part-III Q1 Verilog HDL Verification Summary (Vivado \texttt{xsim v2019.2})}
+\label{tab:p3_q1_sim}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Verification Suite} & \textbf{Test Vector Coverage} & \textbf{Total Checks} & \textbf{Errors} \\
+\midrule
+4-bit CLA Verification & Exhaustive $16 \times 16 \times 2$ combinational + 4 registered pipeline vectors & 516 & 0 \\
+8-bit SIMD Verification & 6 directed corner cases (Mode 0/1) + 1,000 random + 2 registered checks & 1,008 & 0 \\
+Structural FPGA Cores & Exhaustive 512 vectors (4-bit CLA) + 1,024 vectors (8-bit SIMD) & 1,536 & 0 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
-Vb0 b0_in 0 PWL(0 1.8  2.5n 1.8  2.6n 0    4.5n 0    4.6n 1.8  8n 1.8)
-Vb1 b1_in 0 PWL(0 1.8  2.5n 1.8  2.6n 0    4.5n 0    4.6n 0    8n 0)
-Vb2 b2_in 0 PWL(0 0    2.5n 0    2.6n 0    4.5n 0    4.6n 1.8  8n 1.8)
-Vb3 b3_in 0 PWL(0 0    2.5n 0    2.6n 0    4.5n 0    4.6n 0    8n 0)
-Vc0 c0_in 0 PWL(0 0    2.5n 0    2.6n 1.8  4.5n 1.8  4.6n 1.8  8n 1.8)
+Key directed test scenarios verified in simulation include:
+\begin{enumerate}
+    \item \textbf{4-bit Critical Path Transition:} $A = \text{0xF}, B = \text{0x0}$ with $C_{\text{in}}: 0 \rightarrow 1$, flipping the registered output from $\{C_4, S\} = \text{0\_F}_{16}$ to $\text{1\_0}_{16}$ on the capture clock edge, followed by maximum overflow ($\text{0xF}+\text{0xF}+1 = \text{0x1F}$) and mixed carry generation ($\text{0xA}+\text{0x7}+0 = \text{0x11}$).
+    \item \textbf{8-bit Full Carry Chain (\texttt{SIMD\_MODE = 0}):} $A = \text{0xFF}, B = \text{0x00}$ with $C_{\text{in}}: 0 \rightarrow 1$, verifying lower carry $C_4$ propagates through \texttt{CLA1} to produce $\text{0x100}$ ($C_{\text{out}} = 1$).
+    \item \textbf{Dual 4-bit Carry Isolation (\texttt{SIMD\_MODE = 1}):} $A = \text{0x2F}, B = \text{0x11}, C_{\text{in}} = 0$ produces lower sum $0\text{x0}$ with \texttt{cout\_low} $= 1$, while the upper nibble evaluates $2 + 1 + 0 = 3$ ($S = \text{0x30}, C_{\text{out}} = 0$) instead of $\text{0x40}$ (in Mode 0), confirming full inter-block carry gating. Similarly, $\text{0xFF}+\text{0xFF}+1$ yields $\text{0x1FF}$ in Mode 0 and $\{C_{\text{out}}=1, C_4=1, S=\text{0xEF}\}$ in Mode 1.
+\end{enumerate}
 
-* Extracted layout includes the 20L/10L output inverter loads internally
-Xfull_post clk c0_in b0_in a0_in b1_in a1_in b2_in a2_in b3_in a3_in s0_out s1_out s2_out s3_out c4_out vdd 0 p1_q8_full_4bit
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{PLOTS/VERILOG/p3_q1_cla4_wave.png}
+\caption{Part-III Q1 Simulation Waveform for the Combinational and Registered 4-bit CLA: Critical-Path ($F+0+1=10_{16}$), Max Overflow ($F+F+1=1F_{16}$), and Mixed Carry ($A+7+0=11_{16}$) Transitions}
+\label{fig:p3_q1_cla4_wave}
+\end{figure}
 
-.control
-    tran 10p 10n uic
-    set curplottitle= "SreekarReddyArepally_2025102074_PartI_Q8_Full_Post"
-    meas tran v_s0_c1 FIND v(s0_out) AT=4.0ns
-    meas tran v_s3_c1 FIND v(s3_out) AT=4.0ns
-    meas tran v_c4_c2 FIND v(c4_out) AT=6.0ns
-    meas tran v_s3_c2 FIND v(s3_out) AT=6.0ns
-    meas tran t_cq_out_s3 TRIG v(clk) VAL=0.9 RISE=2 TARG v(s3_out) VAL=0.9 RISE=1
-    print v_s0_c1 v_s3_c1 v_s3_c2 v_c4_c2 t_cq_out_s3
-    plot v(clk) (v(s0_out)+2.2) (v(s1_out)+4.4) (v(s2_out)+6.6) (v(s3_out)+8.8) (v(c4_out)+11.0)
-.endc
-.end
-\end{lstlisting}
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.92\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{PLOTS/VERILOG/p3_q1_simd8_wave.png}
+    \caption{Directed Mode 0 (8-bit) vs. Mode 1 (Dual 4-bit) Functional Waveforms}
+\end{subfigure}
+\vspace{0.6em}
+\begin{subfigure}[b]{0.92\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{PLOTS/VERILOG/p3_q1_simd8_reg_wave.png}
+    \caption{Synchronous Registered Pipeline Verification in Both Modes}
+\end{subfigure}
+\caption{Part-III Q1 Vivado \texttt{xsim} Waveforms for the 8-bit SIMD-Reconfigurable Adder}
+\label{fig:p3_q1_simd8_wave}
+\end{figure}
 
-\subsection{Part-I Q9–Q11 Critical Path, $f_{\max}$, Power \& PDP (\texttt{p1\_q9\_q10\_q11\_crit\_path\_post.cir})}
-\begin{lstlisting}
-.include TSMC_180nm.txt
-.include p1_q9_cla_core.spice
-.include gates.sub
+\subsection{Q2. Vivado Synthesis, FPGA Implementation \& Hardware Experimental Results}
+Both registered designs (4-bit CLA and 8-bit SIMD-Reconfigurable Adder) were synthesized, placed, routed, and packaged in Vivado 2019.2 targeting the allocated \textbf{RealDigital Boolean Board} (\textbf{AMD/Xilinx Spartan-7 \texttt{xc7s50csga324-1}}).
 
-.param SUPPLY = 1.8V
-Vdd vdd 0 DC 'SUPPLY'
-Va0 a0 0 DC 1.8
-Va1 a1 0 DC 1.8
-Va2 a2 0 DC 1.8
-Va3 a3 0 DC 1.8
-Vb0 b0 0 DC 0
-Vb1 b1 0 DC 0
-Vb2 b2 0 DC 0
-Vb3 b3 0 DC 0
-Vc0 c0 0 PULSE(0 1.8 2ns 50ps 50ps 3.95ns 8ns)
+\subsubsection*{FPGA Hardware Wrapper Architecture \& Board Pin Mapping}
+To validate both circuits directly on hardware without an external benchtop oscilloscope, each registered adder DUT is enclosed in a hardware instrumentation wrapper mapped to the Boolean Board peripherals via XDC constraints:
+\begin{itemize}
+    \item \textbf{Clocking \& Mode Control:} Derives a selectable $1\,\text{MHz}$ adder clock (\texttt{DIV\_FAST = 50}) or slow rolling clock ($\sim 3.125\,\text{Hz}$, \texttt{DIV\_SLOW = 16000000}) from the $100\,\text{MHz}$ oscillator (\texttt{F14}), with $10\,\text{ms}$ debounced pushbuttons (\texttt{DEB = 1000000}). \texttt{BTN3} cycles Mode 0 (Manual switches) $\rightarrow$ Mode 1 (Directed ROM test vectors) $\rightarrow$ Mode 2 (Sweep); \texttt{BTN2} toggles \texttt{1 MHz STILL} vs. \texttt{ROLLING VIEW}; \texttt{BTN1} toggles \texttt{SIMD\_MODE} in Mode 0; and \texttt{BTN0} drives $C_{\text{in}}$.
+    \item \textbf{Multi-Channel Hardware Instrumentation:} Outputs are observed simultaneously across (i) \textbf{On-board 7-Segment Displays} (dual 4-digit displays \texttt{D0}/\texttt{D1} showing operands on left and $\{C_{\text{out}}, S\}$ or $\{C_{\text{out}}, C_4, S\}$ on right), (ii) \textbf{16 Discrete LEDs} (\texttt{LD[15:0]} including live hardware self-check error bit \texttt{LD15} and \texttt{LD11 = SIMD\_MODE}), (iii) \textbf{PMODB Fast Header Pins} (\texttt{pmod[4:0]} at \texttt{SLEW FAST, DRIVE 12} on \texttt{B15, A15, B17, A17, B16}), and (iv) \textbf{640$\times$480 @ 60\,Hz DVI-over-HDMI Scope} (differential \texttt{TMDS\_33} serialization via \texttt{MMCME2\_BASE} + \texttt{OSERDESE2} + \texttt{OBUFDS} rendering live 16-cycle captured waveforms, shaded input/result 2-clock alignment columns, hex/decimal equations, and real-time \texttt{OK}/\texttt{ERR} checker status).
+\end{itemize}
 
-Xcla_post a0 a1 a2 a3 b0 b1 b2 b3 c0 s0 s1 s2 s3 c4 vdd 0 p1_q9_cla_core
-Xload_s0 s0 out_load_s0 vdd 0 INV_LOAD
-Xload_s1 s1 out_load_s1 vdd 0 INV_LOAD
-Xload_s2 s2 out_load_s2 vdd 0 INV_LOAD
-Xload_s3 s3 out_load_s3 vdd 0 INV_LOAD
-Xload_c4 c4 out_load_c4 vdd 0 INV_LOAD
+\begin{table}[H]
+\centering
+\caption{Boolean Board (\texttt{xc7s50csga324-1}) Pin \& Interface Mapping}
+\label{tab:p3_q2_pins}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Signal / Port} & \textbf{FPGA Pins (Bank / Standard)} & \textbf{Function (Part-I 4-bit CLA / Part-II 8-bit SIMD)} \\
+\midrule
+\texttt{clk} & \texttt{F14} (\texttt{LVCMOS33}) & $100\,\text{MHz}$ system clock \\
+\texttt{sw[15:0]} & \texttt{V2..K1} (\texttt{LVCMOS33}) & 4b: \texttt{sw[3:0]=A, sw[7:4]=B} \;/\; 8b: \texttt{sw[7:0]=A, sw[15:8]=B} \\
+\texttt{btn[3:0]} & \texttt{J2, J5, H2, J1} (\texttt{LVCMOS33}) & \texttt{BTN0}=$C_{\text{in}}$, \texttt{BTN1}=\texttt{SIMD\_MODE}, \texttt{BTN2}=Roll/Still, \texttt{BTN3}=Mode \\
+\texttt{led[15:0]} & \texttt{G1..A4} (\texttt{LVCMOS33}) & Sum/Carry bits, \texttt{LD11}=\texttt{SIMD\_MODE}, \texttt{LD14}=\texttt{slow}, \texttt{LD15}=\texttt{err} \\
+\texttt{d0\_a/seg, d1\_a/seg} & \texttt{D5..A6}, \texttt{H3..C1} (\texttt{LVCMOS33}) & Dual 4-digit 7-seg displays (Left: \texttt{A.B}; Right: Carry \& \texttt{S}) \\
+\texttt{pmod[4:0]} & \texttt{B15, A15, B17, A17, B16} & PMODB oscilloscope probe outputs (\texttt{SLEW FAST, DRIVE 12}) \\
+\texttt{hdmi\_clk, hdmi\_tx[2:0]} & \texttt{R14/T14, R15/T15, R16/R17, N15/P16} & Differential TMDS video output (\texttt{TMDS\_33}) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
-.control
-    tran 5p 10n
-    set curplottitle= "SreekarReddyArepally_2025102074_PartI_Q9_Q10_Q11_Post"
-    plot v(c0) v(s0)+2 v(s1)+4 v(s2)+6 v(s3)+8 v(c4)+10
+\subsubsection*{Vivado 2019.2 Synthesis, Implementation, Timing \& Power Summary}
+Both standalone adder cores and full hardware wrappers were synthesized and implemented in Vivado v2019.2 with zero errors, zero critical warnings, zero DRC violations, and all timing constraints met:
 
-    meas tran tpd_post_s0_hl TRIG v(c0) VAL=0.9 RISE=1 TARG v(s0) VAL=0.9 FALL=1
-    meas tran tpd_post_s1_hl TRIG v(c0) VAL=0.9 RISE=1 TARG v(s1) VAL=0.9 FALL=1
-    meas tran tpd_post_s2_hl TRIG v(c0) VAL=0.9 RISE=1 TARG v(s2) VAL=0.9 FALL=1
-    meas tran tpd_post_s3_hl TRIG v(c0) VAL=0.9 RISE=1 TARG v(s3) VAL=0.9 FALL=1
-    meas tran tpd_post_c4_lh TRIG v(c0) VAL=0.9 RISE=1 TARG v(c4) VAL=0.9 RISE=1
+\begin{table}[H]
+\centering
+\caption{Vivado v2019.2 Synthesis \& Implementation Results (\texttt{xc7s50csga324-1}, $100\,\text{MHz}$ Clock)}
+\label{tab:p3_q2_vivado}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Metric} & \textbf{4-bit CLA Core} & \textbf{8-bit SIMD Core} & \textbf{4-bit SoC + HDMI} & \textbf{8-bit SoC + HDMI} \\
+\midrule
+Slice LUTs (Used / 32,600) & 4 (0.01\%) & 9 (0.03\%) & 1,568 (4.81\%) & 2,040 (6.26\%) \\
+Slice Registers / FFs (65,200) & 14 (0.02\%) & 28 (0.04\%) & 361 (0.55\%) & 428 (0.66\%) \\
+Latches & 0 & 0 & 0 & 0 \\
+Block RAM Tiles (75 avail.) & 0 & 0 & 2.0 (2.67\%) & 2.5 (3.33\%) \\
+Clock / SerDes Resources & 1 BUFG & 1 BUFG & 5 BUFG, 1 MMCM, 8 OSERDES & 5 BUFG, 1 MMCM, 8 OSERDES \\
+Bonded IOBs (210 avail.) & 15 & 29 & 65 (30.95\%) & 74 (35.24\%) \\
+Worst Negative Slack (WNS) & N/A & N/A & $+0.195\,\text{ns}$ ($+0.192\,\text{ns}$ est.) & $+1.355\,\text{ns}$ \\
+Worst Hold Slack (WHS) & N/A & N/A & $+0.148\,\text{ns}$ & $+0.122\,\text{ns}$ \\
+Total Failing Endpoints / DRC & 0 / 0 & 0 / 0 & 0 (654 endpoints) / 0 & 0 (726 endpoints) / 0 \\
+Total On-Chip Power (Dyn / Stat) & N/A & N/A & $0.333\,\text{W}$ ($0.261 / 0.072\,\text{W}$) & $0.340\,\text{W}$ ($0.268 / 0.072\,\text{W}$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
-    meas tran tpd_post_s0_lh TRIG v(c0) VAL=0.9 FALL=1 TARG v(s0) VAL=0.9 RISE=1
-    meas tran tpd_post_s1_lh TRIG v(c0) VAL=0.9 FALL=1 TARG v(s1) VAL=0.9 RISE=1
-    meas tran tpd_post_s2_lh TRIG v(c0) VAL=0.9 FALL=1 TARG v(s2) VAL=0.9 RISE=1
-    meas tran tpd_post_s3_lh TRIG v(c0) VAL=0.9 FALL=1 TARG v(s3) VAL=0.9 RISE=1
-    meas tran tpd_post_c4_hl TRIG v(c0) VAL=0.9 FALL=1 TARG v(c4) VAL=0.9 FALL=1
+Figs.~\ref{fig:p3_q2_cla4_schem} and~\ref{fig:p3_q2_simd8_schem} show the Vivado-synthesized LUT and flip-flop schematics for the registered 4-bit CLA and 8-bit SIMD-reconfigurable CLA implementations targeting the Spartan-7 device. The 4-bit schematic maps input buffers and clock distribution through 9 input \texttt{FDRE} registers, the parallel lookahead LUT network (\texttt{LUT3}, \texttt{LUT4}, \texttt{LUT5}, and \texttt{LUT6} primitives), and 5 output \texttt{FDRE} registers with output buffers. The 8-bit SIMD schematic expands the pipeline to 18 input \texttt{FDRE}s (including the registered \texttt{simd\_mode} control bit), lower and upper 4-bit lookahead LUT stages with inter-block carry-gating logic, and 10 output \texttt{FDRE}s driving the sum, lower carry, gated carry, and final carry-out outputs.
 
-    let tpd_post_max = max(tpd_post_s0_hl, max(tpd_post_s1_hl, max(tpd_post_s2_hl, max(tpd_post_s3_hl, max(tpd_post_c4_lh, max(tpd_post_s0_lh, max(tpd_post_s1_lh, max(tpd_post_s2_lh, max(tpd_post_s3_lh, tpd_post_c4_hl)))))))))
-    let tclk_fmax = tpd_post_max + 75p + 45p
-    let fmax_post = 1 / tclk_fmax
-    print tpd_post_max tclk_fmax fmax_post
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{PLOTS/FPGA/p3_q2_cla4_synth_schem.png}
+\caption{Part-III Q2 Vivado Synthesized Schematic of the Registered 4-bit CLA (\texttt{xc7s50csga324-1}): 9 Input \texttt{FDRE}s, Lookahead LUT Stage, and 5 Output \texttt{FDRE}s}
+\label{fig:p3_q2_cla4_schem}
+\end{figure}
 
-    let pw_fmax  = tclk_fmax - 50p
-    let per_fmax = 2 * tclk_fmax
-    let t_start  = 2 * tclk_fmax
-    let t_end    = 12 * tclk_fmax
-    let t_stop   = t_end + 100p
-    set pw_val    = $&pw_fmax
-    set per_val   = $&per_fmax
-    set tstart_v  = $&t_start
-    set tend_v    = $&t_end
-    set tstop_v   = $&t_stop
-    set tpdmax_v  = $&tpd_post_max
-    alter @vc0[pulse] = [ 0 1.8 0 50p 50p $pw_val $per_val ]
-    tran 5p $tstop_v
-    meas tran i_vdd_fmax AVG i(Vdd) FROM=$tstart_v TO=$tend_v
-    let p_post_fmax = -1.8 * i_vdd_fmax
-    let pdp_post_fmax = p_post_fmax * $tpdmax_v
-    print p_post_fmax pdp_post_fmax
-.endc
-.end
-\end{lstlisting}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{PLOTS/FPGA/p3_q2_simd8_synth_schem.png}
+\caption{Part-III Q2 Vivado Synthesized Schematic of the Registered 8-bit SIMD-Reconfigurable CLA (\texttt{xc7s50csga324-1}): Dual 4-bit LUT Stages, Carry-Gating Logic, 18 Input \texttt{FDRE}s, and 10 Output \texttt{FDRE}s}
+\label{fig:p3_q2_simd8_schem}
+\end{figure}
 
-\subsection{Part-II Q2 Carry-Gating Cell (\texttt{CARRY\_GATE} in \texttt{PART2/gates.sub})}
-\begin{lstlisting}
-* Part-II Carry-Gating Cell (c_out = ~simd_mode & c4_in)
-.subckt CARRY_GATE c4_in simd_mode c_out vdd gnd
-    Xinv_sel simd_mode simd_b vdd gnd INV
-    Xnand c4_in simd_b n_bar vdd gnd NAND2
-    M_out_n c_out n_bar gnd gnd CMOSN W={6*LAMBDA} L={L_MIN} AS={5*6*LAMBDA*LAMBDA} AD={5*6*LAMBDA*LAMBDA} PS={10*LAMBDA+2*6*LAMBDA} PD={10*LAMBDA+2*6*LAMBDA}
-    M_out_p c_out n_bar vdd vdd CMOSP W={12*LAMBDA} L={L_MIN} AS={5*12*LAMBDA*LAMBDA} AD={5*12*LAMBDA*LAMBDA} PS={10*LAMBDA+2*12*LAMBDA} PD={10*LAMBDA+2*12*LAMBDA}
-.ends CARRY_GATE
-\end{lstlisting}
+\subsubsection*{Hardware Experimental Validation on Boolean Board (HDMI Scope + Board Photos)}
+Both generated bitstreams (4-bit CLA and 8-bit SIMD-Reconfigurable CLA) were programmed onto the Spartan-7 Boolean Board via Vivado Hardware Manager and validated across manual switch inputs and both SIMD operating modes at a $1\,\text{MHz}$ DUT clock:
 
-\subsection{Part-II Q4(b)–(c) Dynamic Power \& EDP Control Flow (\texttt{p2\_q4bc\_power\_edp\_post.cir})}
-\begin{lstlisting}
-* Stage 1 measures tpd_base, tpd_simd0, tpd_simd1 on isolated Vdd_dly;
-* Stage 2 dynamically computes tclk_fmax and alters Vclk & inputs for 10 cycles.
-    let tpd_base  = max(tpd_base_s7_hl, max(tpd_base_s7_lh, max(tpd_base_c8_lh, tpd_base_c8_hl)))
-    let tpd_simd0 = max(tpd_s0_s7_hl, max(tpd_s0_s7_lh, max(tpd_s0_c8_lh, tpd_s0_c8_hl)))
-    let tpd_simd1 = max(tpd_s1_l_s3_hl, max(tpd_s1_l_s3_lh, max(tpd_s1_u_s7_hl, max(tpd_s1_u_s7_lh, max(tpd_s1_u_c8_lh, tpd_s1_u_c8_hl)))))
-    let tclk_fmax = tpd_simd0 + 75p + 45p
-    let fmax_hz   = 1 / tclk_fmax
-    ...
-    tran 10p $tstop_v
-    set curplottitle= "SreekarReddyArepally_2025102074_PartII_Q4bc_Power_EDP_post"
-    let i_base  = -i(Vdd_base)
-    let i_simd0 = 25m - i(Vdd_s0)
-    let i_simd1 = 50m - i(Vdd_s1)
-    plot i_base i_simd0 i_simd1
-    plot v(b_s7) v(s0_7)+2.2 v(s1_7)+4.4
+\begin{enumerate}
+    \item \textbf{Part-I 4-bit CLA Validation (Fig.~\ref{fig:p3_q2_hw_cla4}):} With switches set to $A = 2_{16}, B = 1_{16}, C_{\text{in}} = 0$, the Boolean Board 7-segment display reads \texttt{02.01} $\rightarrow$ \texttt{00.03} and \texttt{LD[1:0]} illuminate ($S = 3_{16}, C_{\text{out}} = 0$). The live HDMI logic-analyzer scope confirms \texttt{2 + 1 + 0 = 03} with green hardware self-check status \textbf{\texttt{OK}} and exact 2-clock shaded input-to-output pipeline alignment.
+    \item \textbf{Part-II 8-bit Mode Validation (\texttt{SIMD\_MODE = 0}, Fig.~\ref{fig:p3_q2_hw_simd0}):} With $A = 12_{16}\,(18_{10})$, $B = 24_{16}\,(36_{10})$, $C_{\text{in}} = 0$, and \texttt{LD11 = 0} (\texttt{SIMD = 0}), the board displays \texttt{12.24} $\rightarrow$ \texttt{0.0.36} with \texttt{LD[5:0]} $= 36_{16}$. The HDMI scope displays \texttt{8-BIT MODE (SIMD = 0): 12 + 24 + 0 = 036} ($18 + 36 + 0 = 54$) and self-check \textbf{\texttt{OK}}.
+    \item \textbf{Part-II Dual 4-bit Mode Validation (\texttt{SIMD\_MODE = 1}, Fig.~\ref{fig:p3_q2_hw_simd1}):} Pressing \texttt{BTN1} asserts \texttt{SIMD\_MODE = 1} (\texttt{LD11} illuminated green on board), splitting the datapath into \texttt{TWO 4-BIT ADDERS (SIMD = 1)} with inter-block carry \texttt{CIN1 = 0}. With $A = 12_{16}, B = 24_{16}$:
+    \begin{itemize}
+        \item For $C_{\text{in}} = 0$: First half evaluates $2 + 4 + 0 = 06_{16}$, second half evaluates $1 + 2 + 0 = 03_{16}$ (\textbf{\texttt{OK}}).
+        \item Holding \texttt{BTN0} ($C_{\text{in}} = 1$): First half updates to $2 + 4 + 1 = 07_{16}$ while the second half remains isolated at $1 + 2 + 0 = 03_{16}$ ($S = 37_{16}$, \textbf{\texttt{OK}}), verifying independent dual 4-bit execution on FPGA hardware.
+    \end{itemize}
+\end{enumerate}
 
-    meas tran i_base_avg  AVG i(Vdd_base) FROM=$tstart_v TO=$tend_v
-    meas tran i_simd0_avg AVG i(Vdd_s0)   FROM=$tstart_v TO=$tend_v
-    meas tran i_simd1_avg AVG i(Vdd_s1)   FROM=$tstart_v TO=$tend_v
-    let p_baseline   = -1.8 * i_base_avg
-    let p_simd_mode0 = -1.8 * i_simd0_avg
-    let p_simd_mode1 = -1.8 * i_simd1_avg
-    let power_penalty_pct = ((p_simd_mode0 - p_baseline) / p_baseline) * 100
-    let edp_baseline   = p_baseline   * $tpd_b_v  * $tpd_b_v
-    let edp_simd_mode0 = p_simd_mode0 * $tpd_s0_v * $tpd_s0_v
-    let edp_simd_mode1 = p_simd_mode1 * $tpd_s1_v * $tpd_s1_v
-    let edp_overhead_pct = ((edp_simd_mode0 - edp_baseline) / edp_baseline) * 100
-\end{lstlisting}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{PLOTS/FPGA/p3_q2_hw_cla4_scope_board.jpg}
+\caption{Part-III Q2 Hardware Verification of the 4-bit CLA on the RealDigital Boolean Board and HDMI Scope: $A=2, B=1, C_{\text{in}}=0 \Rightarrow S=3, C_{\text{out}}=0$ (\texttt{OK})}
+\label{fig:p3_q2_hw_cla4}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{PLOTS/FPGA/p3_q2_hw_simd8_mode0_board.jpg}
+    \caption{Boolean Board (\texttt{SIMD=0}, \texttt{LD11=0}): \texttt{12.24} $\rightarrow$ \texttt{0.0.36}}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{PLOTS/FPGA/p3_q2_hw_simd8_mode0_scope.jpg}
+    \caption{HDMI Scope: \texttt{8-BIT MODE}, \texttt{12 + 24 + 0 = 036} (\texttt{OK})}
+\end{subfigure}
+\caption{Part-III Q2 Hardware Verification of the 8-bit SIMD Adder in 8-bit Mode (\texttt{SIMD\_MODE = 0})}
+\label{fig:p3_q2_hw_simd0}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{PLOTS/FPGA/p3_q2_hw_simd8_mode1_board.jpg}
+    \caption{Board (\texttt{SIMD=1}, \texttt{LD11=1})}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{PLOTS/FPGA/p3_q2_hw_simd8_mode1_cin0_scope.jpg}
+    \caption{Dual 4-bit ($C_{\text{in}}=0$): $06, 03$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{PLOTS/FPGA/p3_q2_hw_simd8_mode1_cin1_scope.jpg}
+    \caption{Dual 4-bit ($C_{\text{in}}=1$): $07, 03$}
+\end{subfigure}
+\caption{Part-III Q2 Hardware Verification of the 8-bit SIMD Adder in Dual 4-bit Mode (\texttt{SIMD\_MODE = 1}) on the Boolean Board and HDMI Scope}
+\label{fig:p3_q2_hw_simd1}
+\end{figure}
+
+% ============================================================================
+\section{Conclusion}
+% ============================================================================
+Across Parts I to III, a registered 4-bit Carry Look Ahead Adder and an 8-bit SIMD-Reconfigurable Adder were designed, laid out, simulated, verified, and deployed from $180\,\text{nm}$ CMOS transistor-level circuits through full-custom physical layout, behavioral/structural Verilog HDL simulation, and Spartan-7 FPGA hardware validation:
+\begin{itemize}
+    \item \textbf{Part-I (4-bit Registered CLA, $180\,\text{nm}$ CMOS):} The complete full-custom Magic layout spans $2366\lambda \times 544\lambda$ ($212.94\,\mu\text{m} \times 48.96\,\mu\text{m}$) with $0$ DRC errors and clean regular $88\lambda$ ($7.92\,\mu\text{m}$) bit-slice pitch. Master-slave TG-DFF timing yields $t_{cq,\text{avg}} = 224.04\,\text{ps}$ schematic vs. $325.25\,\text{ps}$ post-layout ($+45.2\%$), maintaining $t_{\text{setup}} = 75\,\text{ps}$ and $t_{\text{hold}} = 45\,\text{ps}$. For the full registered 4-bit adder driving $20\lambda/10\lambda$ inverter loads, registered $t_{cq,S3}$ increases from $219.09\,\text{ps}$ to $354.45\,\text{ps}$ ($+61.8\%$) and $125\,\text{MHz}$ dynamic power increases from $114.00\,\mu\text{W}$ to $164.61\,\mu\text{W}$ ($+44.4\%$). Post-layout critical-path characterization gives $t_{pd,\max} = 681.36\,\text{ps}$ ($t_{pd,C4,HL}$, vs. $390.87\,\text{ps}$ schematic, $+74.3\%$), lowering $f_{\max}$ from $1.957\,\text{GHz}$ to $1.248\,\text{GHz}$ ($-36.2\%$, $T_{\text{clk}} = 801.36\,\text{ps}$), with $P_{\text{avg},f_{\max}} = 770.07\,\mu\text{W}$ ($I_{VDD,\text{avg}} = -427.82\,\mu\text{A}$) and $\text{PDP} = 524.70\,\text{fJ}$.
+    \item \textbf{Part-II (8-bit SIMD-Reconfigurable CLA, $180\,\text{nm}$ CMOS):} Two 4-bit CLA cores and a CMOS carry-gating cell ($t_{pd,LH} = 138.78\,\text{ps}$ vs. $114.39\,\text{ps}$ sch; $t_{pd,HL} = 147.91\,\text{ps}$ vs. $114.27\,\text{ps}$ sch; gated leakage clamped to $10.09\,\text{nV}$) were integrated with $0$ DRC errors. Switching from unified 8-bit mode (\texttt{SIMD\_MODE = 0}) to Dual 4-bit parallel INT4 mode (\texttt{SIMD\_MODE = 1}) cuts post-layout critical-path delay from $1712.11\,\text{ps}$ to $1160.59\,\text{ps}$ ($551.52\,\text{ps}$ or $32.2\%$ reduction, $1.475\times$ speedup; $677.22\,\text{ps}$ lower 4-bit delay; $0.208\,\text{V}$ gated coupling glitch). Compared against the fixed baseline 8-bit CLA at $f_{\max} = 545.82\,\text{MHz}$ ($T_{\text{clk}} = 1832.09\,\text{ps}$), SIMD 8-bit mode incurs $+60.59\,\text{ps}$ ($+3.70\%$) delay penalty on $C_{\text{in},0}\rightarrow S_7$ ($+4.07\%$ to $+4.17\%$ in global $t_{pd,\max}$), $+0.371\%$ in average dynamic power ($3.557\,\text{mW}$ vs. $3.544\,\text{mW}$), and $+8.92\%$ in EDP ($1.043\times10^{-20}$ vs. $9.574\times10^{-21}\,\text{J}\cdot\text{s}$), whereas Dual 4-bit INT4 mode achieves $3.461\,\text{mW}$ ($-2.36\%$ power) and $4.914\times10^{-21}\,\text{J}\cdot\text{s}$ ($-48.7\%$ EDP).
+    \item \textbf{Part-III (Verilog HDL \& Spartan-7 FPGA Hardware):} Behavioral and structural Verilog suites passed all $3,060$ self-checking simulation vectors ($516$ for 4-bit CLA, $1,008$ for 8-bit SIMD, and $1,536$ for structural FPGA cores; $0$ errors) in Vivado \texttt{xsim v2019.2}. Synthesizing onto the RealDigital Boolean Board (\texttt{xc7s50csga324-1}) requires $4$ Slice LUTs ($0.01\%$) and $14$ FFs ($0.02\%$) for the 4-bit CLA core, and $9$ Slice LUTs ($0.03\%$) and $28$ FFs ($0.04\%$) for the 8-bit SIMD core ($0$ latches). The full instrumentation wrappers @ $100\,\text{MHz}$ utilize $1,568$ LUTs ($4.81\%$) / $361$ FFs / $2.0$ BRAMs with $\text{WNS}=+0.195\,\text{ns}$, $\text{WHS}=+0.148\,\text{ns}$, $0/654$ failing endpoints, and $0.333\,\text{W}$ total power for the 4-bit SoC, and $2,040$ LUTs ($6.26\%$) / $428$ FFs / $2.5$ BRAMs with $\text{WNS}=+1.355\,\text{ns}$, $\text{WHS}=+0.122\,\text{ns}$, $0/726$ failing endpoints, and $0.340\,\text{W}$ total power for the 8-bit SIMD SoC. Hardware validation at a $1\,\text{MHz}$ DUT clock confirmed correct operation on 7-segment displays, LEDs, PMODB pins, and the $640\times480$ HDMI logic analyzer in 4-bit mode ($2+1+0=03$, \texttt{OK}), 8-bit SIMD Mode 0 ($12+24+0=036$, \texttt{OK}), and Dual 4-bit Mode 1 ($06,03$ for $C_{\text{in}}=0$; $07,03$ for $C_{\text{in}}=1$, \texttt{OK}).
+\end{itemize}
+
+% ============================================================================
+\section*{Acknowledgment}
+\addcontentsline{toc}{section}{Acknowledgment}
+% ============================================================================
+I thank Prof. Abhishek Srivastava for the course and this project, and the teaching assistants for their guidance through it.
+
+% ============================================================================
+\begin{thebibliography}{6}
+\addcontentsline{toc}{section}{References}
+% ============================================================================
+\bibitem{ref1} J. Miao and S. Li, ``A novel implementation of 4-bit carry look-ahead adder,'' in \textit{Proc. IEEE EDSSC}, 2017.
+\bibitem{ref2} J. Yuan and C. Svensson, ``High-speed CMOS circuit technique,'' \textit{IEEE J. Solid-State Circuits}, vol. 24, no. 1, pp. 62--70, 1989.
+\bibitem{ref3} N. H. E. Weste and D. M. Harris, \textit{CMOS VLSI Design: A Circuits and Systems Perspective}, 4th ed., Addison-Wesley, 2011.
+\bibitem{ref4} J. M. Rabaey, A. Chandrakasan and B. Nikoli\'{c}, \textit{Digital Integrated Circuits: A Design Perspective}, 2nd ed., Prentice Hall, 2003.
+\bibitem{ref5} V. Stojanovi\'{c} and V. G. Oklobd\v{z}ija, ``Comparative analysis of master-slave latches and flip-flops for high-performance and low-power systems,'' \textit{IEEE J. Solid-State Circuits}, vol. 34, no. 4, pp. 536--548, 1999.
+\bibitem{ref6} J. L. Hennessy and D. A. Patterson, \textit{Computer Architecture: A Quantitative Approach}, 6th ed., Morgan Kaufmann, 2017.
+\end{thebibliography}
 
 \end{document}

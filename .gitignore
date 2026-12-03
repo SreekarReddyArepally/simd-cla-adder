@@ -1,7 +1,22 @@
 # Excluded per repository instructions
 *.ext
 CLA_Mid_Eval.pdf
-PART3/
+
+# Reference, duplicate, early-draft & Vivado cache files in PART3
+PART3/*_gooner.pdf
+PART3/fpga_pics/
+PART3/fpga_pics.zip
+PART3/p3_q2_fpga_*.v
+PART3/boolean_*.xdc
+PART3/font_5x7.v
+PART3/hdmi_tx_640x480.v
+PART3/Sreekar_CLA_FPGA/.Xil/
+PART3/Sreekar_CLA_FPGA/*.cache/
+PART3/Sreekar_CLA_FPGA/*.hw/
+PART3/Sreekar_CLA_FPGA/*.ip_user_files/
+PART3/Sreekar_CLA_FPGA/*.runs/
+PART3/Sreekar_CLA_FPGA/*.sim/
+*.jou
 
 # Generated simulation & LaTeX temporary files
 *.log
